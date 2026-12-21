@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Balance bot: plays the minigame with simulated players to measure how hard it is.
+    Not part of the mod. It compiles the mod's own game rules, which don't depend on RimWorld.
+    Tune.ps1 points GameRules at a modified copy to try other constants.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <GameRules Condition="'$(GameRules)' == ''">..\..\Source\HandsOnFishing\FishingMinigame.cs</GameRules>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="$(GameRules)" Link="FishingMinigame.cs" />
+  </ItemGroup>
+
+</Project>

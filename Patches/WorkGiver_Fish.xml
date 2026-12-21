@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+
+  <!-- Swap Odyssey's fishing work giver for a subclass that respects the minigame cooldown. -->
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/WorkGiverDef[defName="Fish"]/giverClass</xpath>
+    <value>
+      <giverClass>HandsOnFishing.WorkGiver_FishWithCooldown</giverClass>
+    </value>
+  </Operation>
+
+</Patch>

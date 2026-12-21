@@ -1,0 +1,19 @@
+<Project>
+
+  <!--
+    Shared by every project in the repo: the mod, the tests, and the balance bot.
+    Turns on .NET's built-in analyzers and the .editorconfig style rules at build time.
+    On CI (where the CI variable is set), every warning fails the build.
+  -->
+  <PropertyGroup>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <!-- Doc comments are checked, but the .xml file isn't copied next to the DLL: RimWorld doesn't need it. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <CopyDocumentationFileToOutputDirectory>false</CopyDocumentationFileToOutputDirectory>
+    <!-- CS1591: not every public member needs an XML doc comment. -->
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <TreatWarningsAsErrors Condition="'$(CI)' == 'true'">true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+</Project>

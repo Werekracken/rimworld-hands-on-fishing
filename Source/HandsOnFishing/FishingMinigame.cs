@@ -1,0 +1,375 @@
+using System;
+
+namespace HandsOnFishing
+{
+    public enum FightStyle
+    {
+        Steady,
+        Darter,
+        Diver,
+    }
+
+    /// <summary>How rare the catch is. Rarer catches fight a little harder.</summary>
+    public enum CatchRarity
+    {
+        Common,
+        Uncommon,
+        Rare,
+    }
+
+    public enum MinigameOutcome
+    {
+        InProgress,
+        Landed,
+        Escaped,
+        LineSnapped,
+        Abandoned,
+    }
+
+    /// <summary>
+    /// Pure simulation of the minigame, with no drawing and no RimWorld state.
+    /// Every position is normalized: 0 is the bottom of the track and 1 is the top.
+    ///
+    /// The core idea (keep the fish inside a zone you lift against gravity) is a
+    /// common genre mechanic. This version adds its own twists:
+    ///  - Surges: the fish telegraphs bursts of strength. Reeling while a surging
+    ///    fish is inside your zone builds line tension, and full tension snaps the line.
+    ///  - Tiring: the fish slows down as the catch meter fills.
+    ///  - The colonist's Animals skill sets how big the reel zone is.
+    ///  - Rarer catches fight a little harder.
+    /// </summary>
+    public class FishingMinigame
+    {
+        // Timing
+        public const float CountdownSeconds = 3f;
+        private const float MaxStep = 0.05f;
+
+        // Reel zone physics (track heights per second, and per second squared)
+        private const float Lift = 2.6f;
+        private const float Gravity = 2.0f;
+        private const float MaxZoneSpeed = 1.2f;
+        private const float FloorBounce = 0.35f;
+
+        // Reel zone size, as a fraction of the track, at Animals skill 0 and 20
+        private const float ZoneHeightUnskilled = 0.20f;
+        private const float ZoneHeightMaster = 0.30f;
+
+        // Fish strength before the Difficulty setting: a base for each rarity, plus or minus a little.
+        private const float StrengthCommon = 0.27f;
+        private const float StrengthPerRarity = 0.12f;
+        private const float StrengthSpread = 0.04f;
+        // Strength added per 100% of Difficulty setting above normal (and taken away below it).
+        private const float StrengthPerDifficulty = 0.3f;
+
+        // How much the Difficulty setting changes the reel zone: zone size × (1 + this × (1 − setting)).
+        // At 50% the zone is 12.5% bigger; at 150% it's 12.5% smaller.
+        private const float ZoneSizePerDifficulty = 0.25f;
+
+        // Fish top speed, in track heights per second
+        private const float FishBaseSpeed = 0.7f;
+        private const float FishSpeedPerStrength = 1.4f;
+
+        // How strongly the fish eases off as it nears its target
+        private const float ArriveGain = 2.5f;
+        private const float FishMin = 0.02f;
+        private const float FishMax = 0.98f;
+
+        // Catch meter
+        private const float StartProgress = 0.35f;
+        private const float FillRate = 0.21f;
+        private const float BaseDrainRate = 0.10f;
+
+        // Surges and tension
+        private const float SurgeWarningSeconds = 0.75f;
+        private const float TensionGainPerSecond = 1.6f;
+        private const float TensionDecaySurging = 0.3f;
+        private const float TensionDecayCalm = 0.25f;
+        private const float SurgeSpeedFactor = 1.8f;
+
+        private readonly Random rng;
+
+        public readonly FightStyle Style;
+        public readonly float Strength;
+        public readonly float ZoneHeight;
+
+        public float ZonePos { get; private set; }
+        public float FishPos { get; private set; } = 0.5f;
+        public float Progress { get; private set; } = StartProgress;
+        public float Tension { get; private set; }
+        public float Elapsed { get; private set; }
+        /// <summary>Seconds of play with the fish inside the reel zone. Rewards effort, win or lose.</summary>
+        public float ZoneSeconds { get; private set; }
+        public bool FishInZone { get; private set; }
+        public bool SurgeWarning { get; private set; }
+        public bool Surging { get; private set; }
+        public MinigameOutcome Outcome { get; private set; } = MinigameOutcome.InProgress;
+
+        /// <summary>False until the player presses Start. Nothing moves before then.</summary>
+        public bool Started { get; private set; }
+        public bool CountingDown => Started && Elapsed < CountdownSeconds;
+        /// <summary>Whole seconds left in the countdown, for display.</summary>
+        public int CountdownLeft => (int)Math.Ceiling(CountdownSeconds - Elapsed);
+        public float PlaySeconds => Math.Max(0f, Elapsed - CountdownSeconds);
+        public float ZoneTop => ZonePos + ZoneHeight;
+
+        private float zoneVel;
+        private float fishVel;
+        private float fishTarget = 0.5f;
+        private float retargetTimer;
+        private float surgeTimer;
+        private float surgeRemaining;
+
+        /// <param name="skillLevel">The colonist's Animals skill, 0 to 20.</param>
+        /// <param name="rarity">How rare the hooked catch is.</param>
+        /// <param name="difficultyMultiplier">From mod settings. 1 is normal.</param>
+        /// <param name="rng">Source of randomness. Pass a seeded one for repeatable games.</param>
+        public FishingMinigame(int skillLevel, CatchRarity rarity, float difficultyMultiplier, Random rng)
+        {
+            this.rng = rng ?? new Random();
+            float skill = Clamp01(skillLevel / 20f);
+            float zoneScale = 1f + ZoneSizePerDifficulty * (1f - difficultyMultiplier);
+            ZoneHeight = Lerp(ZoneHeightUnskilled, ZoneHeightMaster, skill) * zoneScale;
+            Style = (FightStyle)this.rng.Next(3);
+            float strength = StrengthCommon + StrengthPerRarity * (int)rarity + RandRange(-StrengthSpread, StrengthSpread);
+            // The setting shifts strength by a fixed amount rather than scaling it, so it matters
+            // as much for a weak common fish as for a strong rare one.
+            Strength = Clamp01(strength + StrengthPerDifficulty * (difficultyMultiplier - 1f));
+            // Start the reel zone centered on the fish, which starts mid-track.
+            ZonePos = 0.5f - ZoneHeight / 2f;
+            FishInZone = true;
+            surgeTimer = NextSurgeDelay();
+        }
+
+        /// <summary>Starts the countdown. Until then, <see cref="Step"/> does nothing.</summary>
+        public void Start()
+        {
+            Started = true;
+        }
+
+        /// <summary>Advance the simulation.</summary>
+        /// <param name="dt">Real seconds since the last step.</param>
+        /// <param name="reeling">True while the player holds the reel input.</param>
+        public void Step(float dt, bool reeling)
+        {
+            if (!Started || Outcome != MinigameOutcome.InProgress || dt <= 0f)
+            {
+                return;
+            }
+            // Break long frames into small steps so a hitch can't teleport anything.
+            while (dt > 0f && Outcome == MinigameOutcome.InProgress)
+            {
+                float step = Math.Min(dt, MaxStep);
+                StepInternal(step, reeling);
+                dt -= step;
+            }
+        }
+
+        public void Abandon()
+        {
+            if (Outcome == MinigameOutcome.InProgress)
+            {
+                Outcome = MinigameOutcome.Abandoned;
+            }
+        }
+
+        private void StepInternal(float dt, bool reeling)
+        {
+            Elapsed += dt;
+
+            // The zone stays centered during the countdown, so the game starts with the fish inside it.
+            if (CountingDown)
+            {
+                return;
+            }
+            StepZone(dt, reeling);
+
+            StepSurge(dt);
+            StepFish(dt);
+
+            FishInZone = FishPos >= ZonePos && FishPos <= ZoneTop;
+            if (FishInZone)
+            {
+                ZoneSeconds += dt;
+            }
+
+            float drain = BaseDrainRate + 0.12f * Strength;
+            Progress = Clamp01(Progress + (FishInZone ? FillRate : -drain) * dt);
+
+            if (Surging && reeling && FishInZone)
+            {
+                Tension = Clamp01(Tension + TensionGainPerSecond * dt);
+            }
+            else
+            {
+                Tension = Clamp01(Tension - (Surging ? TensionDecaySurging : TensionDecayCalm) * dt);
+            }
+
+            if (Tension >= 1f)
+            {
+                Outcome = MinigameOutcome.LineSnapped;
+            }
+            else if (Progress >= 1f)
+            {
+                Outcome = MinigameOutcome.Landed;
+            }
+            else if (Progress <= 0f)
+            {
+                Outcome = MinigameOutcome.Escaped;
+            }
+        }
+
+        private void StepZone(float dt, bool reeling)
+        {
+            zoneVel += (reeling ? Lift : -Gravity) * dt;
+            zoneVel = Math.Clamp(zoneVel, -MaxZoneSpeed, MaxZoneSpeed);
+            ZonePos += zoneVel * dt;
+
+            if (ZonePos < 0f)
+            {
+                ZonePos = 0f;
+                zoneVel = zoneVel < -0.2f ? -zoneVel * FloorBounce : 0f;
+            }
+            float maxPos = 1f - ZoneHeight;
+            if (ZonePos > maxPos)
+            {
+                ZonePos = maxPos;
+                if (zoneVel > 0f)
+                {
+                    zoneVel = 0f;
+                }
+            }
+        }
+
+        private void StepSurge(float dt)
+        {
+            if (Surging)
+            {
+                surgeRemaining -= dt;
+                if (surgeRemaining <= 0f)
+                {
+                    Surging = false;
+                    surgeTimer = NextSurgeDelay();
+                }
+                return;
+            }
+
+            surgeTimer -= dt;
+            SurgeWarning = surgeTimer <= SurgeWarningSeconds && surgeTimer > 0f;
+            if (surgeTimer <= 0f)
+            {
+                SurgeWarning = false;
+                Surging = true;
+                surgeRemaining = RandRange(1.0f, 1.6f);
+                // A surge is a burst of strength, so the fish heads somewhere new.
+                PickTarget(forceBig: true);
+            }
+        }
+
+        private void StepFish(float dt)
+        {
+            retargetTimer -= dt;
+            // Pick the next spot shortly before arriving, so the fish keeps swimming instead of stopping dead.
+            if (retargetTimer <= 0f || Math.Abs(FishPos - fishTarget) < 0.06f)
+            {
+                PickTarget(forceBig: false);
+            }
+
+            float tiring = 1f - 0.4f * Progress;
+            float maxSpeed = (FishBaseSpeed + FishSpeedPerStrength * Strength) * tiring * (Surging ? SurgeSpeedFactor : 1f);
+
+            // The fish can only change speed so quickly. This cap is what keeps
+            // its motion smooth: it speeds up, cruises and slows down like a swimmer.
+            float maxAccel;
+            switch (Style)
+            {
+                case FightStyle.Darter: maxAccel = 6.0f; break;
+                case FightStyle.Diver: maxAccel = 3.6f; break;
+                default: maxAccel = 2.4f; break;
+            }
+            if (Surging)
+            {
+                maxAccel *= SurgeSpeedFactor;
+            }
+
+            // Head toward the target, easing off as it gets close.
+            float desiredVel = Math.Clamp((fishTarget - FishPos) * ArriveGain, -maxSpeed, maxSpeed);
+            fishVel = MoveTowards(fishVel, desiredVel, maxAccel * dt);
+
+            float next = FishPos + fishVel * dt;
+            if (next < FishMin || next > FishMax)
+            {
+                next = Math.Clamp(next, FishMin, FishMax);
+                fishVel = 0f;
+            }
+            FishPos = next;
+        }
+
+        private static float MoveTowards(float current, float target, float maxDelta)
+        {
+            if (Math.Abs(target - current) <= maxDelta)
+            {
+                return target;
+            }
+            return current + Math.Sign(target - current) * maxDelta;
+        }
+
+        private void PickTarget(bool forceBig)
+        {
+            float target;
+            switch (Style)
+            {
+                case FightStyle.Darter:
+                    target = forceBig || rng.NextDouble() < 0.35
+                        ? RandRange(0.05f, 0.95f)
+                        : FishPos + RandRange(-0.15f, 0.15f);
+                    retargetTimer = RandRange(0.6f, 1.2f);
+                    break;
+
+                case FightStyle.Diver:
+                    if (forceBig || rng.NextDouble() < 0.25)
+                    {
+                        // Occasional climb toward the surface.
+                        target = RandRange(0.5f, 0.95f);
+                    }
+                    else
+                    {
+                        // Mostly hangs low.
+                        float r = (float)rng.NextDouble();
+                        target = 0.05f + r * r * 0.5f;
+                    }
+                    retargetTimer = RandRange(0.7f, 1.4f);
+                    break;
+
+                default:
+                    // Usually keeps swimming the way it's already going, so it doesn't jitter back and forth.
+                    float delta = RandRange(0.15f, forceBig ? 0.5f : 0.4f);
+                    float heading = fishVel != 0f ? Math.Sign(fishVel) : (rng.NextDouble() < 0.5 ? -1f : 1f);
+                    if (rng.NextDouble() < 0.3)
+                    {
+                        heading = -heading;
+                    }
+                    target = FishPos + heading * delta;
+                    // Turn around instead of pressing against the top or bottom.
+                    if (target < 0.05f || target > 0.95f)
+                    {
+                        target = FishPos - heading * delta;
+                    }
+                    retargetTimer = RandRange(0.9f, 1.8f);
+                    break;
+            }
+            fishTarget = Math.Clamp(target, 0.03f, 0.97f);
+        }
+
+        private float NextSurgeDelay()
+        {
+            // Stronger fish surge more often.
+            return RandRange(3.0f, 6.0f) * (1.2f - 0.5f * Strength);
+        }
+
+        private float RandRange(float min, float max) => min + (float)rng.NextDouble() * (max - min);
+
+        private static float Clamp01(float v) => Math.Clamp(v, 0f, 1f);
+
+        private static float Lerp(float a, float b, float t) => a + (b - a) * t;
+    }
+}

@@ -1,0 +1,37 @@
+name: CI
+
+on: [pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    # The mod itself can't be built here: it needs RimWorld's own DLLs, which aren't public.
+    # Neither can the integration tests, which check the mod's assumptions against the game.
+    # This checks everything else: formatting of all C#, the unit tests (the game and reward
+    # rules compile without RimWorld), and the mod's XML and text.
+    # Run Tools/Check.ps1 locally for the full set.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v6.1.0
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Check formatting of all C# files
+        run: dotnet format whitespace . --folder --verify-no-changes
+
+      - name: Check style and analyzers (tests and balance bot)
+        run: |
+          dotnet format Tests/HandsOnFishing.Tests/HandsOnFishing.Tests.csproj --verify-no-changes
+          dotnet format Tools/BalanceBot/BalanceBot.csproj --verify-no-changes
+
+      - name: Build the balance bot
+        run: dotnet build Tools/BalanceBot/BalanceBot.csproj -c Release
+
+      - name: Run the unit tests
+        run: dotnet test Tests/HandsOnFishing.Tests/HandsOnFishing.Tests.csproj -c Release --filter "Category!=Integration"

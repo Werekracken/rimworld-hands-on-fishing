@@ -1,0 +1,4 @@
+# Let git normalize line endings, so Windows and Linux checkouts agree.
+* text=auto
+*.png binary
+*.dll binary

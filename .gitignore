@@ -1,0 +1,18 @@
+# Build output
+bin/
+obj/
+**/Assemblies/*.dll
+**/Assemblies/*.pdb
+
+# IDE
+.vs/
+.idea/
+*.user
+*.suo
+
+# OS
+Thumbs.db
+desktop.ini
+
+# Links that Tools/LinkMod.ps1 makes for RimWorld's Mods folder
+Publish/
