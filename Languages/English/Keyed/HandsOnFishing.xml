@@ -3,7 +3,7 @@
 
   <!-- Gizmo -->
   <HOF_PlayLabel>Play fishing minigame</HOF_PlayLabel>
-  <HOF_PlayDesc>Take the rod and fight the fish yourself. Landing the fish earns bonus Animals experience and lands the catch. If it gets away, you still earn some for the time it spent in your reel zone.\n\nWin or lose, the minigame ends this fishing trip, and the colonist rests from fishing for a while (see Mod settings). The minigame waits for you to press Start. Closing the window before the countdown ends cancels with no effect.</HOF_PlayDesc>
+  <HOF_PlayDesc>Fight the fish yourself. Landing the fish earns bonus Animals experience and lands the catch. If it gets away, you still earn some for the time it spent in your reel zone.\n\nWin or lose, the minigame ends this fishing trip, and the colonist rests from fishing for a while (see Mod settings). The minigame waits for you to press Start. Closing the window before the countdown ends cancels with no effect.</HOF_PlayDesc>
   <HOF_NotAtSpot>{PAWN_nameDef} is still heading to the fishing spot.</HOF_NotAtSpot>
   <HOF_OnCooldown>{PAWN_nameDef} played the minigame recently. It can be played again in {1}.</HOF_OnCooldown>
   <HOF_CooldownInspect>Fishing cooldown: {0}</HOF_CooldownInspect>
