@@ -16,7 +16,10 @@ namespace HandsOnFishing
         private static readonly Color WaterBottom = new Color(0.05f, 0.12f, 0.22f);
         private static readonly Color ZoneCalm = new Color(0.45f, 0.85f, 0.45f, 0.45f);
         private static readonly Color ZoneStrained = new Color(0.95f, 0.3f, 0.25f, 0.6f);
-        private static readonly Color MeterBack = new Color(0.1f, 0.1f, 0.1f);
+        // The bar column sits on a lighter panel than the text column, and each meter sits
+        // in a dark channel a little larger than the meter itself.
+        private static readonly Color BarPanelBack = new Color(0.184f, 0.196f, 0.216f);
+        private static readonly Color MeterChannel = new Color(0.082f, 0.094f, 0.114f);
         private static readonly Color MeterFill = new Color(0.35f, 0.8f, 0.35f);
         private static readonly Color TensionFill = new Color(0.9f, 0.35f, 0.2f);
         private static readonly Color SurgeColor = new Color(1f, 0.65f, 0.15f);
@@ -25,12 +28,19 @@ namespace HandsOnFishing
 
         private const float TrackWidth = 90f;
         private const float MeterWidth = 14f;
+        // How far the dark channel reaches past the meter on every side.
+        private const float ChannelPad = 4f;
+        private const float ChannelWidth = MeterWidth + 2f * ChannelPad;
+        // Space between the edge of the bar panel and what's drawn on it.
+        private const float BarPanelPad = 10f;
+        // Space between the bar panel and the text column.
+        private const float ColumnGap = 20f;
         private const float FishSize = 40f;
         private const int WaterBands = 24;
         private const float SectionGap = 20f;
-        // The same gap between the water and each meter, clearly wider than a meter,
+        // The same gap between the water and each channel, clearly wider than a channel,
         // so the bars and the gaps between them don't read as a striped pattern.
-        private const float MeterGap = 22f;
+        private const float MeterGap = 26f;
         private const float MeterLabelWidth = 56f;
         private const float MeterLabelHeight = 20f;
         private const float BottomBarHeight = 40f;
@@ -54,7 +64,7 @@ namespace HandsOnFishing
         private bool rewardsGiven;
         private double lastFrameTime = -1d;
 
-        public override Vector2 InitialSize => new Vector2(580f, 662f);
+        public override Vector2 InitialSize => new Vector2(620f, 662f);
 
         public Dialog_FishingMinigame(CompFishingMinigame comp, Pawn pawn, Job job, int skillLevel, CatchRarity rarity, Texture2D fishIcon, string catchLabel, bool catchIsFish)
         {
@@ -115,15 +125,20 @@ namespace HandsOnFishing
             }
 
             float top = inRect.y;
-            float meterHeight = inRect.yMax - BottomBarHeight - 10f - MeterLabelHeight - top;
-            Rect track = new Rect(inRect.x, top, TrackWidth, meterHeight);
-            Rect catchMeter = new Rect(track.xMax + MeterGap, top, MeterWidth, meterHeight);
-            Rect tensionMeter = new Rect(catchMeter.xMax + MeterGap, top, MeterWidth, meterHeight);
-            Rect side = new Rect(tensionMeter.xMax + 24f, top, inRect.xMax - tensionMeter.xMax - 24f, meterHeight + MeterLabelHeight);
+            float columnHeight = inRect.yMax - BottomBarHeight - 10f - top;
+            float barPanelWidth = BarPanelPad + TrackWidth + 2f * (MeterGap + ChannelWidth) + BarPanelPad;
+            Rect barPanel = new Rect(inRect.x, top, barPanelWidth, columnHeight);
+            float innerTop = barPanel.y + BarPanelPad;
+            float meterHeight = barPanel.yMax - BarPanelPad - MeterLabelHeight - innerTop;
+            Rect track = new Rect(barPanel.x + BarPanelPad, innerTop, TrackWidth, meterHeight);
+            Rect catchChannel = new Rect(track.xMax + MeterGap, innerTop, ChannelWidth, meterHeight);
+            Rect tensionChannel = new Rect(catchChannel.xMax + MeterGap, innerTop, ChannelWidth, meterHeight);
+            Rect side = new Rect(barPanel.xMax + ColumnGap, top, inRect.xMax - barPanel.xMax - ColumnGap, columnHeight);
 
+            Widgets.DrawBoxSolid(barPanel, BarPanelBack);
             DrawTrack(track);
-            DrawMeter(catchMeter, game.Progress, MeterFill, "HOF_Catch".Translate());
-            DrawMeter(tensionMeter, game.Tension, TensionFill, "HOF_Tension".Translate());
+            DrawMeter(catchChannel, game.Progress, MeterFill, "HOF_Catch".Translate());
+            DrawMeter(tensionChannel, game.Tension, TensionFill, "HOF_Tension".Translate());
             DrawInfoPanel(side);
             DrawBottomBar(new Rect(inRect.x, inRect.yMax - BottomBarHeight, inRect.width, BottomBarHeight));
         }
@@ -222,21 +237,24 @@ namespace HandsOnFishing
             GUI.color = Color.white;
         }
 
-        /// <summary>A vertical meter that fills from the bottom, with its name underneath.</summary>
-        private static void DrawMeter(Rect meter, float fraction, Color fill, string label)
+        /// <summary>
+        /// A vertical meter that fills from the bottom, sitting in a dark channel a little
+        /// larger than itself, with its name underneath.
+        /// </summary>
+        private static void DrawMeter(Rect channel, float fraction, Color fill, string label)
         {
-            Widgets.DrawBoxSolid(meter, MeterBack);
+            Widgets.DrawBoxSolid(channel, MeterChannel);
+            Rect meter = channel.ContractedBy(ChannelPad);
+            // A faint tint of the meter's own color where it's empty, so the two meters are
+            // easy to tell apart even before they start to fill.
+            Widgets.DrawBoxSolid(meter, new Color(fill.r, fill.g, fill.b, 0.12f));
             float fillH = meter.height * Mathf.Clamp01(fraction);
             Widgets.DrawBoxSolid(new Rect(meter.x, meter.yMax - fillH, meter.width, fillH), fill);
-            // A soft border in the meter's own color, so the two meters are easy to tell apart.
-            GUI.color = new Color(fill.r, fill.g, fill.b, 0.55f);
-            Widgets.DrawBox(meter, 1);
-            GUI.color = Color.white;
-            TooltipHandler.TipRegion(meter, label);
+            TooltipHandler.TipRegion(channel, label);
 
             Text.Font = GameFont.Tiny;
             Text.Anchor = TextAnchor.UpperCenter;
-            Widgets.Label(new Rect(meter.center.x - MeterLabelWidth / 2f, meter.yMax + 2f, MeterLabelWidth, MeterLabelHeight), label);
+            Widgets.Label(new Rect(channel.center.x - MeterLabelWidth / 2f, channel.yMax + 2f, MeterLabelWidth, MeterLabelHeight), label);
             Text.Anchor = TextAnchor.UpperLeft;
             Text.Font = GameFont.Small;
         }
