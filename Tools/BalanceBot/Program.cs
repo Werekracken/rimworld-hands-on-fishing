@@ -40,18 +40,24 @@ foreach (float difficulty in difficulties)
             {
                 var rng = new Random(skill * 7 + 1);
                 int landed = 0;
+                int snapped = 0;
                 double seconds = 0;
                 for (int g = 0; g < games; g++)
                 {
                     var game = new FishingMinigame(skill, rarity, difficulty, rng);
                     game.Start();
-                    if (Play(game, player, rng, Tick, MaxGameSeconds) == MinigameOutcome.Landed)
+                    var outcome = Play(game, player, rng, Tick, MaxGameSeconds);
+                    if (outcome == MinigameOutcome.Landed)
                     {
                         landed++;
                     }
+                    else if (outcome == MinigameOutcome.LineSnapped)
+                    {
+                        snapped++;
+                    }
                     seconds += game.PlaySeconds;
                 }
-                line += $"  {rarity,-8} {100.0 * landed / games,5:0.0}% {seconds / games,4:0.0}s";
+                line += $"  {rarity,-8} {100.0 * landed / games,5:0.0}% snap {100.0 * snapped / games,4:0.0}% {seconds / games,4:0.0}s";
             }
             Console.WriteLine(line);
         }

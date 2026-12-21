@@ -122,13 +122,13 @@ Filling is faster than draining, so a slip costs less than the same time spent o
 
 ## The tension bar (orange, beside the catch bar)
 
-- Tension rises only when **all three** are true: the fish is surging, you're holding the reel, and the fish is in your zone. It rises at **160% per second**, so about 0.6 seconds of that snaps the line from empty.
+- Tension rises only when **all three** are true: the fish is surging, you're holding the reel, and the fish is either in your zone or climbing. It rises at **130% per second**, so about 0.8 seconds of that snaps the line from empty.
 - Otherwise it falls: 30% per second during a surge, 25% per second the rest of the time.
 - It doesn't reset between surges. Back-to-back surges can snap a line that was already strained.
 - At 100%, the line snaps and you lose the fish. If the line snaps and the catch bar fills at the same moment, the snap wins.
 - The reel zone turns from green to red as tension rises.
 
-So during a surge you have a choice: keep reeling to stay on the fish and risk the line, or let go, let the zone fall, and risk the fish leaving it.
+So during a surge you have a choice: keep reeling to stay on the fish and risk the line, or let go, let the zone fall, and risk the fish leaving it. Chasing a climbing fish strains the line too, even before it's back in your zone. A diving fish is safe to chase, because chasing it down means letting go.
 
 ## The Difficulty setting
 
@@ -158,20 +158,22 @@ At the default Difficulty (average / experienced player):
 
 | Animals skill | Common | Uncommon | Rare |
 |---|---|---|---|
-| 0 | 19% / 66% | 10% / 49% | 8% / 34% |
-| 2 | 28% / 76% | 16% / 58% | 10% / 45% |
-| 5 | 45% / 86% | 29% / 79% | 18% / 60% |
-| 10 | 77% / 96% | 55% / 89% | 42% / 80% |
-| 20 | 96% / 99% | 92% / 99% | 85% / 98% |
+| 0 | 16% / 62% | 9% / 44% | 6% / 33% |
+| 2 | 23% / 70% | 14% / 54% | 9% / 44% |
+| 5 | 40% / 83% | 24% / 71% | 17% / 57% |
+| 10 | 67% / 92% | 52% / 86% | 38% / 76% |
+| 20 | 92% / 98% | 87% / 98% | 81% / 95% |
+
+Most lost fish get away, but the line snaps in about 7–16% of minigames for the average player and 1–10% for the experienced one, more often at low Animals skill.
 
 Common fish at each Difficulty (average / experienced player):
 
 | Animals skill | 50% | 100% | 150% |
 |---|---|---|---|
-| 0 | 72% / 95% | 19% / 66% | 3% / 22% |
-| 2 | 83% / 98% | 28% / 76% | 4% / 29% |
-| 5 | 92% / 99% | 45% / 86% | 7% / 43% |
-| 10 | 97% / 99% | 77% / 96% | 22% / 64% |
+| 0 | 61% / 91% | 16% / 62% | 3% / 18% |
+| 2 | 72% / 94% | 23% / 70% | 3% / 29% |
+| 5 | 82% / 97% | 40% / 83% | 8% / 41% |
+| 10 | 93% / 98% | 67% / 92% | 20% / 58% |
 
 So 50% suits someone new to this kind of minigame, 100% is a fair challenge for someone who has played minigames like it, and 150% is hard even for them.
 

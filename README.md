@@ -104,7 +104,7 @@ GitHub CI runs the same checks on every pull request, except building the mod it
 
 ## Tuning difficulty with the balance bot
 
-`Tools/BalanceBot` plays the minigame thousands of times with two simulated players, an average one and an experienced one, and prints how often each lands common, uncommon, and rare catches at each Animals skill. It compiles the mod's own `FishingMinigame.cs`, so it always tests the current rules. It needs only the .NET 10 SDK, not RimWorld. From the repo folder:
+`Tools/BalanceBot` plays the minigame thousands of times with two simulated players, an average one and an experienced one, and prints how often each lands common, uncommon, and rare catches at each Animals skill, and how often the line snaps. It compiles the mod's own `FishingMinigame.cs`, so it always tests the current rules. It needs only the .NET 10 SDK, not RimWorld. From the repo folder:
 
 ```powershell
 dotnet run --project Tools/BalanceBot -c Release -- --difficulty 0.5,1,1.5 --skills 0,5,10

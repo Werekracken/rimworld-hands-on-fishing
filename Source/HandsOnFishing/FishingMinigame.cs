@@ -33,7 +33,8 @@ namespace HandsOnFishing
     /// The core idea (keep the fish inside a zone you lift against gravity) is a
     /// common genre mechanic. This version adds its own twists:
     ///  - Surges: the fish telegraphs bursts of strength. Reeling while a surging
-    ///    fish is inside your zone builds line tension, and full tension snaps the line.
+    ///    fish is inside your zone or climbing builds line tension, and full tension
+    ///    snaps the line.
     ///  - Tiring: the fish slows down as the catch meter fills.
     ///  - The colonist's Animals skill sets how big the reel zone is.
     ///  - Rarer catches fight a little harder.
@@ -81,7 +82,7 @@ namespace HandsOnFishing
 
         // Surges and tension
         private const float SurgeWarningSeconds = 0.75f;
-        private const float TensionGainPerSecond = 1.6f;
+        private const float TensionGainPerSecond = 1.3f;
         private const float TensionDecaySurging = 0.3f;
         private const float TensionDecayCalm = 0.25f;
         private const float SurgeSpeedFactor = 1.8f;
@@ -195,7 +196,9 @@ namespace HandsOnFishing
             float drain = BaseDrainRate + 0.12f * Strength;
             Progress = Clamp01(Progress + (FishInZone ? FillRate : -drain) * dt);
 
-            if (Surging && reeling && FishInZone)
+            // Reeling against a surging fish strains the line: while it's in your zone, or
+            // while it climbs, since chasing a climbing fish means reeling hard after it.
+            if (Surging && reeling && (FishInZone || fishVel > 0f))
             {
                 Tension = Clamp01(Tension + TensionGainPerSecond * dt);
             }
