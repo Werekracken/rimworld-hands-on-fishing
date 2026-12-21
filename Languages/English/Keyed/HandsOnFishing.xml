@@ -60,8 +60,8 @@
   <HOF_Key_RightMouse>right mouse</HOF_Key_RightMouse>
   <HOF_Key_MiddleMouse>middle mouse</HOF_Key_MiddleMouse>
   <HOF_Key_MouseButton>mouse button {0}</HOF_Key_MouseButton>
-  <HOF_Setting_XpPerZoneSecond>If the fish gets away: base Animals XP per second it spent in the zone: {0}</HOF_Setting_XpPerZoneSecond>
-  <HOF_Setting_XpEffortCap>If the fish gets away: max base XP: {0}</HOF_Setting_XpEffortCap>
+  <HOF_Setting_XpPerZoneSecond>If the fish gets away, base Animals XP per second it spent in the zone: {0}</HOF_Setting_XpPerZoneSecond>
+  <HOF_Setting_XpEffortCap>If the fish gets away, the most base XP it can earn: {0}</HOF_Setting_XpEffortCap>
   <HOF_Setting_XpSuccess>Base Animals XP for landing the fish: {0}</HOF_Setting_XpSuccess>
   <HOF_Setting_Difficulty>Difficulty: {0}</HOF_Setting_Difficulty>
   <HOF_Setting_DifficultyDesc>100% is a fair challenge for most players. Try 50% if you're new to minigames like this, 150% once 100% feels easy, and 200% only if you've mastered it: it's brutal.\n\nIt changes the fish's strength and the reel zone's size. Above 100%, the catch bar also fills more slowly and the fish tires less. Harder settings multiply the minigame's experience, up to ×2, and easier ones only cut it to ×0.75.</HOF_Setting_DifficultyDesc>

@@ -26,10 +26,11 @@ All player-facing text can be translated, and translations are welcome. The [TRA
 - **Opt-in.** Fishing works exactly as normal. A button appears on a selected player colonist (not guests, prisoners, or quest lodgers) while they wait for a bite.
 - **Ends the trip.** Win or lose, the minigame ends that fishing trip. Closing the window before pressing Start, or during the countdown, cancels the minigame with no effect.
 - **Cooldown.** Afterwards the colonist won't take fishing work for 6 in-game hours (adjustable; 0 turns it off). This is for balance: the minigame can pay more XP than a normal trip, and since it ends the trip early, the colonist would otherwise be free for other work while they'd normally still be fishing.
-- **Controls.** Hold the left mouse button or Space to raise the reel zone, and keep the fish inside it until the catch meter fills. You can change both controls in Mod settings, to any key or mouse button.
+- **Controls.** Hold the left mouse button or Space to raise the reel zone, and keep the fish inside it until the Catch bar fills. You can change both controls in Mod settings, to any key or mouse button.
 - **Twists.**
   - The fish telegraphs **surges**. Reeling against a surge builds **line tension**, and the line snaps when tension is full.
   - The fish **tires** as the fight goes on: it slows down and surges less often.
+  - Each fish has a **fight style**: it sweeps slowly from end to end, darts and holds still, or hugs the bottom and bolts up. The style shows once the countdown ends.
 - **Skill matters.** The colonist's Animals skill sets the size of the reel zone.
 - **Rarer catches fight harder,** a little: uncommon fish are a bit tougher than common ones, and rare catches a bit tougher again.
 - **Difficulty setting** (50% to 200%). 100%, the default, is a fair challenge for most players. 50% is for players new to this kind of minigame, or anyone who wants it gentler: the experience only drops to ×0.75, so it's never a punishment. 150% is for players who find 100% easy, and 200% is brutal, for players who have mastered the minigame. It changes the fish's strength and the reel zone's size. Above 100%, the catch bar also fills more slowly and the fish tires less. Hover the slider in Mod settings for the same guide.
@@ -48,7 +49,7 @@ All player-facing text can be translated, and translations are welcome. The [TRA
 
 ## AI disclosure
 
-Hands-On Fishing was built with agentic AI coding (Claude Code) by a software engineer. I set the design and requirements, steered the work in small, reviewed steps, rejected what didn't fit, and playtested and tuned every change in-game. The AI wrote much of the code and documentation under that direction. The mod contains no AI-generated art or audio: its only images are RimWorld's own.
+Hands-On Fishing was built with agentic AI coding (Claude Code) by a software engineer. I set the design and requirements, steered the work in small, reviewed steps, rejected what didn't fit, and playtested and tuned every change in-game. The AI wrote much of the code and documentation under that direction. The mod contains no AI-generated art or audio: its images are RimWorld's own art and screenshots of the minigame.
 
 ## Layout
 
@@ -125,6 +126,8 @@ The bots are a guide, not the last word. They play by fixed rules, so check any 
 The published mod is `About/`, `1.7/`, `Defs/`, `Languages/`, `Patches/`, and `LICENSE`. RimWorld's Workshop uploader uploads everything in the mod's folder, so upload from the folder that `Tools/LinkMod.ps1` sets up (see [PLAYTESTING.md](PLAYTESTING.md)), which holds only those. Never upload the whole repository: when you build, `Source/HandsOnFishing/obj/` holds build metadata with local file paths.
 
 The first upload writes `About/PublishedFileId.txt`. Commit it: it ties future uploads to the same Workshop page.
+
+RimWorld uploads `About/Preview.png` as the Workshop preview, but not the page text or extra images. On the Workshop page, paste `Workshop/Description.bbcode` into the description, and add `Workshop/Settings.png` under **Add/edit images & videos**. Update the description whenever the README changes, so they stay in step.
 
 ## License
 
