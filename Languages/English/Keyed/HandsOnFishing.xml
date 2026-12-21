@@ -11,9 +11,9 @@
   <!-- Window -->
   <HOF_Title>Something's biting!</HOF_Title>
   <HOF_Hooked>Hooked: {CATCH}. {STYLE}</HOF_Hooked>
-  <HOF_Style_Steady>It swims steadily.</HOF_Style_Steady>
-  <HOF_Style_Darter>It darts around!</HOF_Style_Darter>
-  <HOF_Style_Diver>It keeps diving deep.</HOF_Style_Diver>
+  <HOF_Style_Steady>It sweeps slowly from end to end.</HOF_Style_Steady>
+  <HOF_Style_Darter>It darts, then holds still!</HOF_Style_Darter>
+  <HOF_Style_Diver>It hugs the bottom, then bolts up.</HOF_Style_Diver>
   <HOF_HowToPlayHeading>How to play</HOF_HowToPlayHeading>
   <HOF_HowToPlay>  - Hold {KEY1} or {KEY2} to raise the reel zone. Let go and it sinks.\n  - Keep the fish in the zone to fill the Catch bar before it drains.\n  - Fish turns orange? Ease off, or the line can snap.</HOF_HowToPlay>
   <HOF_Countdown>Starting in {0}...</HOF_Countdown>
@@ -31,19 +31,28 @@
   <HOF_Result_Escaped>It got away.</HOF_Result_Escaped>
   <HOF_Result_LineSnapped>The line snapped!</HOF_Result_LineSnapped>
   <HOF_ResultHeading>Result</HOF_ResultHeading>
-  <HOF_XpBreakdown>{PAWN_nameDef}'s Animals experience from this trip:\nFishing {FISHING} + minigame bonus {BONUS} = {TOTAL} total</HOF_XpBreakdown>
+  <HOF_XpBreakdown>Fishing {FISHING} + minigame bonus {BONUS}.</HOF_XpBreakdown>
+  <HOF_SkillProgress>{SKILL} {LEVEL}: +{GAIN} XP, {PERCENT} of the level gained</HOF_SkillProgress>
+  <HOF_SkillLevelUp>{SKILL} {LEVEL} → {NEWLEVEL}: +{GAIN} XP. Level up!</HOF_SkillLevelUp>
   <HOF_NoXp>The fish was never in the zone long enough to earn a bonus.</HOF_NoXp>
   <HOF_CantLearn>{PAWN_nameDef} can't learn the Animals skill, so the minigame gives no experience.</HOF_CantLearn>
-  <HOF_LearnRate>Learning rate right now: ×{RATE} (passion, learning stats, and the daily limit).</HOF_LearnRate>
+  <HOF_BonusMultipliers>Bonus {0}.</HOF_BonusMultipliers>
+  <HOF_DifficultyXp>×{MULTIPLIER} for difficulty</HOF_DifficultyXp>
+  <HOF_LearnRate>×{RATE} learning rate</HOF_LearnRate>
+  <HOF_LearnRateTip>The learning rate is RimWorld's own, for all skill XP: passion, learning stats, and the daily learning limit.</HOF_LearnRateTip>
   <HOF_LearnRateSaturated>{PAWN_nameDef} has reached today's learning limit, which cuts learning to a fifth.</HOF_LearnRateSaturated>
   <HOF_EndsTripLanded>Closing this window lands the catch and ends the fishing trip.</HOF_EndsTripLanded>
   <HOF_EndsTripLost>Closing this window ends the fishing trip.</HOF_EndsTripLost>
   <HOF_CooldownNotice>{PAWN_nameDef} won't take fishing work for {HOURS} hours.</HOF_CooldownNotice>
-  <HOF_Message_Landed>{PAWN_nameDef} landed a fish by hand. Animals XP: fishing {FISHING} + bonus {BONUS} = {TOTAL}.</HOF_Message_Landed>
-  <HOF_Message_Lost>{PAWN_nameDef} lost the fish. Animals XP: fishing {FISHING} + bonus {BONUS} = {TOTAL}.</HOF_Message_Lost>
+  <HOF_Message_Landed>{PAWN_nameDef} landed a fish by hand. {PROGRESS}</HOF_Message_Landed>
+  <HOF_Message_Lost>{PAWN_nameDef} lost the fish. {PROGRESS}</HOF_Message_Lost>
 
   <!-- Settings -->
   <HOF_SettingsCategory>Hands-On Fishing</HOF_SettingsCategory>
+  <HOF_Setting_GroupControls>Controls</HOF_Setting_GroupControls>
+  <HOF_Setting_GroupDifficulty>Difficulty</HOF_Setting_GroupDifficulty>
+  <HOF_Setting_GroupXp>Experience</HOF_Setting_GroupXp>
+  <HOF_Setting_GroupAfter>After playing</HOF_Setting_GroupAfter>
   <HOF_Setting_ReelKey>Reel control {0}</HOF_Setting_ReelKey>
   <HOF_Setting_ReelKeyDesc>Hold either reel control to raise the reel zone. Click the button, then press a key or mouse button. Default: {0}.</HOF_Setting_ReelKeyDesc>
   <HOF_Setting_PressKey>Press a key or mouse button...</HOF_Setting_PressKey>
@@ -54,11 +63,13 @@
   <HOF_Setting_XpPerZoneSecond>If the fish gets away: base Animals XP per second it spent in the zone: {0}</HOF_Setting_XpPerZoneSecond>
   <HOF_Setting_XpEffortCap>If the fish gets away: max base XP: {0}</HOF_Setting_XpEffortCap>
   <HOF_Setting_XpSuccess>Base Animals XP for landing the fish: {0}</HOF_Setting_XpSuccess>
-  <HOF_Setting_Difficulty>Difficulty: {0} (fish strength and reel zone size)</HOF_Setting_Difficulty>
+  <HOF_Setting_Difficulty>Difficulty: {0}</HOF_Setting_Difficulty>
+  <HOF_Setting_DifficultyDesc>100% is a fair challenge for most players. Try 50% if you're new to minigames like this, 150% once 100% feels easy, and 200% only if you've mastered it: it's brutal.\n\nIt changes the fish's strength and the reel zone's size. Above 100%, the catch bar also fills more slowly and the fish tires less. Harder settings multiply the minigame's experience, up to ×2, and easier ones only cut it to ×0.75.</HOF_Setting_DifficultyDesc>
   <HOF_Setting_CooldownHours>Hours before a colonist fishes again after playing (0 = off): {0}</HOF_Setting_CooldownHours>
   <HOF_Setting_MoodBuff>Landing the fish gives a small mood boost</HOF_Setting_MoodBuff>
-  <HOF_Setting_Note>These are base amounts. Like all skill XP, they are scaled by the colonist's passion, learning-rate stats, and the daily learning limit. For comparison, a normal fishing trip teaches about 190 base Animals XP.</HOF_Setting_Note>
-  <HOF_Setting_Default>Default: {0}. The small mark on the slider shows where it is.</HOF_Setting_Default>
+  <HOF_Setting_DifficultyXp>Minigame experience at this difficulty: ×{0}. Harder settings pay more, but only if you still land the fish.</HOF_Setting_DifficultyXp>
+  <HOF_Setting_Note>These are base amounts at 100% difficulty, and the Difficulty setting multiplies them. Like all skill XP, they are scaled by the colonist's passion, learning-rate stats, and the daily learning limit. For comparison, a normal fishing trip teaches about 190 base Animals XP.</HOF_Setting_Note>
+  <HOF_Setting_Default>Default: {0}.</HOF_Setting_Default>
   <HOF_Setting_Reset>Reset to defaults</HOF_Setting_Reset>
 
 </LanguageData>

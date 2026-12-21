@@ -29,18 +29,18 @@ All player-facing text can be translated, and translations are welcome. The [TRA
 - **Controls.** Hold the left mouse button or Space to raise the reel zone, and keep the fish inside it until the catch meter fills. You can change both controls in Mod settings, to any key or mouse button.
 - **Twists.**
   - The fish telegraphs **surges**. Reeling against a surge builds **line tension**, and the line snaps when tension is full.
-  - The fish **tires** as the catch meter fills.
+  - The fish **tires** as the fight goes on: it slows down and surges less often.
 - **Skill matters.** The colonist's Animals skill sets the size of the reel zone.
 - **Rarer catches fight harder,** a little: uncommon fish are a bit tougher than common ones, and rare catches a bit tougher again.
-- **Difficulty setting.** Changes both the fish's strength and the reel zone's size.
+- **Difficulty setting** (50% to 200%). 100%, the default, is a fair challenge for most players. 50% is for players new to this kind of minigame, or anyone who wants it gentler: the experience only drops to ×0.75, so it's never a punishment. 150% is for players who find 100% easy, and 200% is brutal, for players who have mastered the minigame. It changes the fish's strength and the reel zone's size. Above 100%, the catch bar also fills more slowly and the fish tires less. Hover the slider in Mod settings for the same guide.
 - **See what's on the hook.** The window shows what's really on the line: the common fish, an uncommon one, toxfish, or a rare catch.
-- **Rewards** (all adjustable in Mod settings):
+- **Rewards** (all adjustable in Mod settings, and multiplied for the Difficulty setting: ×0.75 at 50%, ×1.5 at 150%, ×2 at 200%):
   - 500 base Animals XP for landing the fish.
   - If it gets away, 15 base XP per second the fish spent in your reel zone, up to 300. A long fight is still rewarded, just less than a win.
   - Landing the fish lands the catch RimWorld rolled, immediately.
   - A small mood boost ("landed a fighter", +3 for a day).
 
-  Like all skill XP, it's scaled by passion, learning-rate stats, and the daily learning limit. Odyssey's fishing teaches Animals XP a little at a time while the colonist waits for a bite, so they've already earned some by the time you start the minigame. The result screen adds the two: "fishing + minigame bonus = total". For comparison, a full normal fishing trip teaches about 190 base Animals XP.
+  Like all skill XP, it's scaled by passion, learning-rate stats, and the daily learning limit. Odyssey's fishing teaches Animals XP a little at a time while the colonist waits for a bite, so they've already earned some by the time you start the minigame. The result screen shows both ("Fishing 6 + minigame bonus 142"), with any multipliers, and an Animals skill bar showing how much of a level the bonus gained. For comparison, a full normal fishing trip teaches about 190 base Animals XP.
 
   **When to press the button.** Timing doesn't change the minigame's reward. Pressing late in the wait gives more total XP for that trip, but only the normal fishing XP from the longer wait. Pressing early gets the bonus sooner and frees the colonist for other work. Either way, the cooldown starts when you play. If you wait too long, a fish bites, the trip ends normally, and the button is gone until the next trip.
 
@@ -107,7 +107,7 @@ GitHub CI runs the same checks on every pull request, except building the mod it
 `Tools/BalanceBot` plays the minigame thousands of times with two simulated players, an average one and an experienced one, and prints how often each lands common, uncommon, and rare catches at each Animals skill, and how often the line snaps. It compiles the mod's own `FishingMinigame.cs`, so it always tests the current rules. It needs only the .NET 10 SDK, not RimWorld. From the repo folder:
 
 ```powershell
-dotnet run --project Tools/BalanceBot -c Release -- --difficulty 0.5,1,1.5 --skills 0,5,10
+dotnet run --project Tools/BalanceBot -c Release -- --difficulty 0.5,1,1.5,2 --skills 0,5,10
 ```
 
 To try other values for the constants in `FishingMinigame.cs` without editing it, pass one or more sets to `Tune.ps1`. It runs the bot on a changed copy for each set:

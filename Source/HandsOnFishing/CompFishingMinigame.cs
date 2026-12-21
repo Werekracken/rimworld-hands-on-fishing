@@ -176,13 +176,15 @@ namespace HandsOnFishing
         }
 
         /// <summary>
-        /// XP before learning modifiers, from the mod settings. Like the game's own XP,
-        /// it is then scaled by passion, learning-rate stats, and the daily learning limit.
+        /// XP before learning modifiers: the mod settings' amounts, multiplied for the Difficulty
+        /// setting. Like the game's own XP, it is then scaled by passion, learning-rate stats,
+        /// and the daily learning limit.
         /// </summary>
         public static float CalculateBaseXp(MinigameOutcome outcome, float zoneSeconds)
         {
             var s = HandsOnFishingMod.Settings;
-            return XpRules.BaseXp(outcome, zoneSeconds, s.xpPerZoneSecond, s.xpEffortCap, s.xpSuccess);
+            return XpRules.BaseXp(outcome, zoneSeconds, s.xpPerZoneSecond, s.xpEffortCap, s.xpSuccess)
+                * XpRules.DifficultyMultiplier(s.difficulty);
         }
 
         /// <summary>The XP the pawn will actually gain, after the game's learning modifiers.</summary>
@@ -194,6 +196,27 @@ namespace HandsOnFishing
                 return 0f;
             }
             return Mathf.Round(CalculateBaseXp(outcome, zoneSeconds) * skill.LearnRateFactor());
+        }
+
+        /// <summary>
+        /// The skill's progress from a gain, as the result and the finish message show it:
+        /// "Animals 1: +142 XP, 7.1% of the level gained", or the level-up line if it crosses a level.
+        /// Call it before the XP is learned.
+        /// </summary>
+        public static string SkillProgressText(SkillRecord skill, float gain, out SkillProgress progress)
+        {
+            progress = XpRules.Progress(skill.levelInt, skill.xpSinceLastLevel, gain, SkillRecord.XpRequiredToLevelUpFrom);
+            return progress.LevelsGained > 0
+                ? "HOF_SkillLevelUp".Translate(
+                    skill.def.LabelCap.Named("SKILL"),
+                    skill.Level.Named("LEVEL"),
+                    (skill.Level + progress.LevelsGained).Named("NEWLEVEL"),
+                    Mathf.RoundToInt(gain).Named("GAIN"))
+                : "HOF_SkillProgress".Translate(
+                    skill.def.LabelCap.Named("SKILL"),
+                    skill.Level.Named("LEVEL"),
+                    Mathf.RoundToInt(gain).Named("GAIN"),
+                    (gain / SkillRecord.XpRequiredToLevelUpFrom(skill.levelInt)).ToStringPercent().Named("PERCENT"));
         }
 
         /// <summary>Called once, when the minigame window closes.</summary>
@@ -208,8 +231,11 @@ namespace HandsOnFishing
             float baseXp = CalculateBaseXp(outcome, zoneSeconds);
             // Worked out before learning, so the daily limit check matches what Learn() applies.
             int bonusXp = Mathf.RoundToInt(CalculateXpGain(pawn, outcome, zoneSeconds));
-            // Read before the job ends, while the trip's progress is still there.
-            int fishingXp = Mathf.RoundToInt(FishingJob.XpGainedSoFar(pawn));
+            // Worked out before learning, so it shows the level the XP was added to.
+            SkillRecord skill = pawn.skills?.GetSkill(SkillDefOf.Animals);
+            string progress = skill != null && !skill.TotallyDisabled && bonusXp > 0
+                ? SkillProgressText(skill, bonusXp, out _)
+                : "";
 
             // Start the cooldown before ending the job, so the pawn doesn't pick fishing straight back up.
             int cooldownTicks = Mathf.RoundToInt(s.cooldownHours * GenDate.TicksPerHour);
@@ -234,7 +260,7 @@ namespace HandsOnFishing
 
             string key = landed ? "HOF_Message_Landed" : "HOF_Message_Lost";
             Messages.Message(
-                key.Translate(pawn.Named("PAWN"), fishingXp.Named("FISHING"), bonusXp.Named("BONUS"), (fishingXp + bonusXp).Named("TOTAL")),
+                ((string)key.Translate(pawn.Named("PAWN"), progress.Named("PROGRESS"))).TrimEnd(),
                 pawn,
                 landed ? MessageTypeDefOf.PositiveEvent : MessageTypeDefOf.NeutralEvent,
                 historical: false);

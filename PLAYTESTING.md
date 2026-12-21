@@ -92,22 +92,25 @@ Note anything that feels off, plus any red errors in the log.
 - [ ] Each outcome is reachable: land it, let it escape, snap the line, and **Give up** or **Esc**.
 - [ ] Difficulty feels fair across skill levels. A low-skill colonist gets a smaller zone. (Debug actions → "Set skill" changes Animals quickly.)
 - [ ] Rarer catches feel a little harder, not a lot. Use **DEV: Next catch** to compare Common, Uncommon, and Rare.
-- [ ] The **Difficulty** setting clearly changes how hard it is: try 50% and 150%.
-- [ ] The three fight styles feel different: "steady", "darts around", and "keeps diving".
+- [ ] The **Difficulty** setting clearly changes how hard it is: try 50%, 150%, and 200%. The slider goes up to 200%, and the XP line under it shows ×2 there.
+- [ ] Before Start and during the countdown, the status shows what's hooked but not how it fights. The fight style appears when play begins, without moving the text below it. With dev mode on, it shows from the start.
+- [ ] In a long fight, the fish visibly tires: after about half a minute it moves slower and surges less often.
+- [ ] The three fight styles feel different: "sweeps slowly", "darts, then holds still", and "hugs the bottom". Steady fish glide from end to end, Darters dash and stop, and Divers stay low, then bolt up and plunge back.
 - [ ] Nothing in the window overlaps or gets cut off: the three text sections, the dividers between them, and the meter labels. The text under the status doesn't jump when a surge message appears.
-- [ ] The fish moves smoothly: it speeds up and slows down, with no stutter or shaking. Darters turn noticeably faster than steady fish.
+- [ ] The fish moves smoothly: it speeds up and slows down, with no stutter or shaking. Darters stop and start much more sharply than Steady fish.
 
 **Rewards**
-- [ ] The result screen and the message in the top left both show the XP as "fishing + bonus = total". "Fishing" grows the longer the colonist had been fishing before you started the minigame.
+- [ ] The result shows "Fishing N + minigame bonus N." "Fishing" grows the longer the colonist had been fishing before you started the minigame. After closing, the message in the top left shows the same skill line as the result: "Animals N: +N XP, N% of the level gained", or the level-up line.
 - [ ] Landing the fish earns 500 base XP. A long fight that's lost still earns a fair bonus (up to 300 base XP), always less than a win. Both are scaled by learning modifiers. When the learning rate is below ×1, the result says so, and mentions the daily limit if that's the cause.
 - [ ] The Animals XP bar rises: open the colonist's **Bio** tab and hover over Animals.
 
 **Mod settings**
-- [ ] Each slider has a small mark at its default, and hovering a slider shows its default value.
+- [ ] Each slider has a small mark at its default, and hovering a slider shows "Default: X." Hovering Difficulty also shows a short guide to the settings (50%, 100%, 150%, 200%) and what changes above 100%.
 - [ ] After landing a fish, the colonist immediately lands a real catch (fish appear next to them), and their fishing trip ends.
 - [ ] **The catch matches the picture and the "Hooked:" line** in the minigame window. To test the unusual cases, see "Forcing uncommon and rare catches" below.
 - [ ] After losing a fish (escaped, snapped, or gave up), the fishing trip ends with no catch.
 - [ ] After landing a fish, **Needs** tab → mood shows "landed a fighter" (+3).
+- [ ] The result shows an Animals skill bar, in a dark channel with two tones (earlier progress gray, the bonus a brighter gray) and "+N XP, N% of the level gained" above it. The line about closing the window (it lands the catch and ends the trip) is always at the bottom of the text, with a divider and no heading. A bonus that crosses a level says "Level up!", and after closing, the skills tab shows the new level. No bar for a colonist who can't learn Animals.
 
 **Cooldown** (default 6 in-game hours)
 - [ ] After a minigame, the colonist goes off to other work instead of fishing. Selecting them shows "Fishing cooldown: …" in the info panel at the bottom left.
@@ -116,7 +119,7 @@ Note anything that feels off, plus any red errors in the log.
 - [ ] Other colonists can still fish and play while one is on cooldown.
 
 **Settings**
-- [ ] **Options → Mod settings → Hands-On Fishing**: the sliders and checkboxes change the behavior, and they persist after a restart.
+- [ ] **Options → Mod settings → Hands-On Fishing**: the settings are in four groups (Controls, Difficulty, Experience, and After playing), each indented under its heading. A scrollbar appears only if the window is too short for them (try a larger interface scale in Options → General). The sliders and checkboxes change the behavior, and they persist after a restart.
 - [ ] **Reel control 1** and **Reel control 2**: click one, then press a key or mouse button, and it changes. Binding a control to the other one's key swaps them. How to play shows the new controls, and both reel in the minigame. **Reset to defaults** brings back left mouse and Space.
 
 **Save/load**

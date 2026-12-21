@@ -39,6 +39,14 @@ namespace HandsOnFishing
         // The water bar's orange outline during a surge and its warning.
         private const int SurgeOutlineWidth = 3;
         private const float WarningPulseSeconds = 0.375f;
+        // The result's Animals skill bar.
+        private const float SkillBarGap = 10f;
+        private const float SkillBarHeight = 10f;
+        private const float SkillBarFramePad = 4f;
+        private const float SectionHeadingHeight = 24f;
+        // Two grays: the progress the colonist already had, then this minigame's bonus, brighter.
+        private static readonly Color SkillBarEarlier = new Color(0.42f, 0.44f, 0.47f);
+        private static readonly Color SkillBarGain = new Color(0.85f, 0.86f, 0.88f);
         private const int WaterBands = 24;
         private const float SectionGap = 20f;
         // The same gap between the water and each channel, clearly wider than a channel,
@@ -293,8 +301,8 @@ namespace HandsOnFishing
         }
 
         /// <summary>
-        /// All the window's text, in three sections: how to play (always), the status and
-        /// what's hooked (always), then the result once the game is over.
+        /// All the window's text: how to play and the status with what's hooked (always), then,
+        /// once the game is over, the result and what closing the window does.
         /// </summary>
         private void DrawInfoPanel(Rect side)
         {
@@ -314,24 +322,67 @@ namespace HandsOnFishing
             Text.Font = GameFont.Small;
             y += statusHeight + 4f;
 
-            string hooked = HookedText();
-            float hookedHeight = Text.CalcHeight(hooked, side.width);
+            // The fight style is for the player to discover once play begins, so keep it hidden
+            // before Start and during the countdown. Dev mode shows it early, for testing.
+            string hooked = HookedText(Prefs.DevMode || (game.Started && !game.CountingDown));
+            // Room for the line with the style, so the text below doesn't jump when it appears.
+            float hookedHeight = Text.CalcHeight(HookedText(true), side.width);
             Widgets.Label(new Rect(side.x, y, side.width, hookedHeight), hooked);
             y += hookedHeight;
             y = DrawDivider(side, y);
 
             if (game.Outcome != MinigameOutcome.InProgress)
             {
-                DrawSection(side, y, "HOF_ResultHeading".Translate(), ResultText());
+                y = DrawResult(side, y);
+
+                // What closing the window does, always at the bottom, unless the result reaches it.
+                string next = NextText();
+                float nextHeight = Text.CalcHeight(next, side.width);
+                y = Mathf.Max(y, side.yMax - nextHeight - SectionGap);
+                y = DrawDivider(side, y);
+                // No heading: sitting just above the Done button says enough.
+                Widgets.Label(new Rect(side.x, y, side.width, nextHeight), next);
             }
+        }
+
+        /// <summary>
+        /// The Animals skill's progress toward its next level, with this minigame's bonus shown
+        /// as a brighter piece at the end, so a small number of XP still looks like progress.
+        /// The bonus is only given when the window closes, so this shows what it will add.
+        /// Returns the y below it.
+        /// </summary>
+        private float DrawSkillBar(Rect panel, float y)
+        {
+            SkillRecord skill = pawn.skills?.GetSkill(SkillDefOf.Animals);
+            float gain = CompFishingMinigame.CalculateXpGain(pawn, game.Outcome, game.ZoneSeconds);
+            if (skill == null || skill.TotallyDisabled || gain <= 0f)
+            {
+                return y;
+            }
+
+            string label = CompFishingMinigame.SkillProgressText(skill, gain, out SkillProgress progress);
+            float labelHeight = Text.CalcHeight(label, panel.width);
+            Widgets.Label(new Rect(panel.x, y, panel.width, labelHeight), label);
+
+            // The Catch and Tension meters' look, lying on its side: a dark channel on the bar
+            // column's gray, so it shows against the window. Two tones: the progress the colonist
+            // already had, then this minigame's bonus, brighter.
+            Rect frame = new Rect(panel.x, y + labelHeight + 4f, panel.width, SkillBarHeight + 2f * (ChannelPad + SkillBarFramePad));
+            Widgets.DrawBoxSolid(frame, BarPanelBack);
+            Rect channel = frame.ContractedBy(SkillBarFramePad);
+            Widgets.DrawBoxSolid(channel, MeterChannel);
+            Rect bar = channel.ContractedBy(ChannelPad);
+            Widgets.DrawBoxSolid(new Rect(bar.x, bar.y, bar.width * progress.StartFraction, bar.height), SkillBarEarlier);
+            float gainX = bar.x + bar.width * progress.StartFraction;
+            Widgets.DrawBoxSolid(new Rect(gainX, bar.y, bar.width * (progress.EndFraction - progress.StartFraction), bar.height), SkillBarGain);
+            return frame.yMax + SkillBarGap;
         }
 
         /// <summary>A bold heading with its text underneath. Returns the y below it.</summary>
         private static float DrawSection(Rect panel, float y, string heading, string body)
         {
-            const float HeadingHeight = 24f;
-            Widgets.Label(new Rect(panel.x, y, panel.width, HeadingHeight), "<b>" + heading + "</b>");
-            y += HeadingHeight;
+            Widgets.Label(new Rect(panel.x, y, panel.width, SectionHeadingHeight), "<b>" + heading + "</b>");
+            y += SectionHeadingHeight;
             float bodyHeight = Text.CalcHeight(body, panel.width);
             Widgets.Label(new Rect(panel.x, y, panel.width, bodyHeight), body);
             return y + bodyHeight;
@@ -357,51 +408,89 @@ namespace HandsOnFishing
             return h;
         }
 
-        private string HookedText()
+        /// <summary>What's hooked, and how it fights if showStyle is true.</summary>
+        private string HookedText(bool showStyle)
         {
             if (catchLabel.NullOrEmpty())
             {
-                return StyleText();
+                return showStyle ? StyleText() : "";
             }
             // Rare catches are things like corpses or apparel, so don't describe how they "swim".
-            string style = catchIsFish ? StyleText() : "";
+            string style = catchIsFish && showStyle ? StyleText() : "";
             return ((string)"HOF_Hooked".Translate(catchLabel.Named("CATCH"), style.Named("STYLE"))).TrimEnd();
         }
 
-        private string ResultText()
+        /// <summary>
+        /// The result: the skill line and bar first, then one line with where the XP came from
+        /// and any multipliers. Hovering that line explains the learning rate. Returns the y below it.
+        /// </summary>
+        private float DrawResult(Rect panel, float y)
         {
-            int fishingXp = Mathf.RoundToInt(tripXp);
-            int bonusXp = Mathf.RoundToInt(CompFishingMinigame.CalculateXpGain(pawn, game.Outcome, game.ZoneSeconds));
-            string detail = "HOF_XpBreakdown".Translate(
-                pawn.Named("PAWN"),
-                fishingXp.Named("FISHING"),
-                bonusXp.Named("BONUS"),
-                (fishingXp + bonusXp).Named("TOTAL"));
+            Widgets.Label(new Rect(panel.x, y, panel.width, SectionHeadingHeight), "<b>" + "HOF_ResultHeading".Translate() + "</b>");
+            y += SectionHeadingHeight;
+            y = DrawSkillBar(panel, y);
+
+            string detail = ResultText(out string tip);
+            float height = Text.CalcHeight(detail, panel.width);
+            Rect rect = new Rect(panel.x, y, panel.width, height);
+            if (!tip.NullOrEmpty())
+            {
+                Widgets.DrawHighlightIfMouseover(rect);
+                TooltipHandler.TipRegion(rect, tip);
+            }
+            Widgets.Label(rect, detail);
+            return y + height;
+        }
+
+        /// <summary>The line under the skill bar, and the tooltip that explains it, if any.</summary>
+        private string ResultText(out string tip)
+        {
+            tip = null;
             SkillRecord skill = pawn.skills?.GetSkill(SkillDefOf.Animals);
             if (skill == null || skill.TotallyDisabled)
             {
                 // For example, a trait or backstory that rules out Animals.
-                detail += "\n" + "HOF_CantLearn".Translate(pawn.Named("PAWN"));
-            }
-            else if (CompFishingMinigame.CalculateBaseXp(game.Outcome, game.ZoneSeconds) <= 0f)
-            {
-                detail += "\n" + "HOF_NoXp".Translate();
+                return "HOF_CantLearn".Translate(pawn.Named("PAWN"));
             }
 
-            // Explain a small bonus: passion, learning stats, and the daily limit all scale it.
-            float learnRate = skill != null && !skill.TotallyDisabled ? skill.LearnRateFactor() : 1f;
+            int fishingXp = Mathf.RoundToInt(tripXp);
+            int bonusXp = Mathf.RoundToInt(CompFishingMinigame.CalculateXpGain(pawn, game.Outcome, game.ZoneSeconds));
+            string detail = "HOF_XpBreakdown".Translate(fishingXp.Named("FISHING"), bonusXp.Named("BONUS"));
+            if (CompFishingMinigame.CalculateBaseXp(game.Outcome, game.ZoneSeconds) <= 0f)
+            {
+                return detail + " " + "HOF_NoXp".Translate();
+            }
+
+            // Only the multipliers that changed the bonus, so a normal result stays short.
+            var multipliers = new System.Collections.Generic.List<string>();
+            float difficultyXp = XpRules.DifficultyMultiplier(HandsOnFishingMod.Settings.difficulty);
+            if (Mathf.Abs(difficultyXp - 1f) > 0.001f)
+            {
+                multipliers.Add("HOF_DifficultyXp".Translate(difficultyXp.ToString("0.##").Named("MULTIPLIER")));
+            }
+            float learnRate = skill.LearnRateFactor();
             if (learnRate < 0.995f)
             {
-                detail += "\n" + "HOF_LearnRate".Translate(pawn.Named("PAWN"), learnRate.ToString("0.##").Named("RATE"));
+                multipliers.Add("HOF_LearnRate".Translate(learnRate.ToString("0.##").Named("RATE")));
+                tip = "HOF_LearnRateTip".Translate();
                 if (skill.LearningSaturatedToday)
                 {
-                    detail += " " + "HOF_LearnRateSaturated".Translate(pawn.Named("PAWN"));
+                    tip += "\n\n" + "HOF_LearnRateSaturated".Translate(pawn.Named("PAWN"));
                 }
             }
+            if (multipliers.Count > 0)
+            {
+                detail += " " + "HOF_BonusMultipliers".Translate(string.Join(", ", multipliers));
+            }
+            return detail;
+        }
 
-            detail += "\n\n" + (game.Outcome == MinigameOutcome.Landed
+        /// <summary>What closing the window does: lands the catch, ends the trip, and the rest.</summary>
+        private string NextText()
+        {
+            string detail = game.Outcome == MinigameOutcome.Landed
                 ? (string)"HOF_EndsTripLanded".Translate()
-                : (string)"HOF_EndsTripLost".Translate());
+                : (string)"HOF_EndsTripLost".Translate();
             float hours = HandsOnFishingMod.Settings.cooldownHours;
             if (hours > 0f)
             {

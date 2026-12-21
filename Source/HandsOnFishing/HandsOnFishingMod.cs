@@ -9,6 +9,7 @@ namespace HandsOnFishing
         public const float DefaultXpEffortCap = 300f;
         public const float DefaultXpSuccess = 500f;
         public const float DefaultDifficulty = 1f;
+        public const float MaxDifficulty = 2f;
         public const float DefaultCooldownHours = 6f;
         public const KeyCode DefaultReelKey1 = KeyCode.Mouse0;
         public const KeyCode DefaultReelKey2 = KeyCode.Space;
@@ -110,6 +111,13 @@ namespace HandsOnFishing
         // Which reel control is waiting for a key or mouse button: 0 for none, else 1 or 2.
         private static int waitingForControl;
 
+        // How far each group's settings are indented under its heading.
+        private const float GroupIndent = 20f;
+
+        // The settings' scroll position, and their height the last time they were drawn.
+        private static Vector2 scrollPosition;
+        private static float contentHeight;
+
         public override void WriteSettings()
         {
             // Called when the settings window closes, for example by pressing Escape.
@@ -121,14 +129,26 @@ namespace HandsOnFishing
         {
             var s = Settings;
             CaptureReelControl(s);
-            var list = new Listing_Standard();
-            list.Begin(inRect);
 
+            // RimWorld doesn't scroll mod settings, and shrinks the window on short screens,
+            // so scroll here. The scrollbar only appears when the settings don't fit.
+            var view = new Rect(0f, 0f, inRect.width - 16f, Mathf.Max(contentHeight, inRect.height));
+            Widgets.BeginScrollView(inRect, ref scrollPosition, view);
+            var list = new Listing_Standard();
+            list.Begin(view);
+
+            GroupHeading(list, "HOF_Setting_GroupControls".Translate(), first: true);
             ReelControlRow(list, 1, s.reelKey1, HandsOnFishingSettings.DefaultReelKey1);
             ReelControlRow(list, 2, s.reelKey2, HandsOnFishingSettings.DefaultReelKey2);
-            list.Gap();
+
+            GroupHeading(list, "HOF_Setting_GroupDifficulty".Translate());
+            s.difficulty = Mathf.Round(Slider(list,
+                "HOF_Setting_Difficulty".Translate(s.difficulty.ToStringPercent()),
+                s.difficulty, 0.5f, HandsOnFishingSettings.MaxDifficulty, HandsOnFishingSettings.DefaultDifficulty, null, "HOF_Setting_DifficultyDesc".Translate()) * 20f) / 20f;
+            list.Label("HOF_Setting_DifficultyXp".Translate(XpRules.DifficultyMultiplier(s.difficulty).ToString("0.##")));
 
             // Landing pays the landing amount; only a lost fight uses the two settings after it.
+            GroupHeading(list, "HOF_Setting_GroupXp".Translate());
             s.xpSuccess = Mathf.Round(Slider(list,
                 "HOF_Setting_XpSuccess".Translate(s.xpSuccess.ToString("0")),
                 s.xpSuccess, 0f, 2000f, HandsOnFishingSettings.DefaultXpSuccess, "0") / 10f) * 10f;
@@ -138,27 +158,49 @@ namespace HandsOnFishing
             s.xpEffortCap = Mathf.Round(Slider(list,
                 "HOF_Setting_XpEffortCap".Translate(s.xpEffortCap.ToString("0")),
                 s.xpEffortCap, 0f, 1000f, HandsOnFishingSettings.DefaultXpEffortCap, "0") / 10f) * 10f;
-            s.difficulty = Mathf.Round(Slider(list,
-                "HOF_Setting_Difficulty".Translate(s.difficulty.ToStringPercent()),
-                s.difficulty, 0.5f, 1.5f, HandsOnFishingSettings.DefaultDifficulty, null) * 20f) / 20f;
+            list.Label("HOF_Setting_Note".Translate());
 
+            GroupHeading(list, "HOF_Setting_GroupAfter".Translate());
             s.cooldownHours = Mathf.Round(Slider(list,
                 "HOF_Setting_CooldownHours".Translate(s.cooldownHours.ToString("0")),
                 s.cooldownHours, 0f, 24f, HandsOnFishingSettings.DefaultCooldownHours, "0"));
-
-            list.Gap();
             list.CheckboxLabeled("HOF_Setting_MoodBuff".Translate(), ref s.moodBuff);
 
-            list.Gap();
-            list.Label("HOF_Setting_Note".Translate());
-
-            list.Gap();
+            EndGroup(list);
+            list.GapLine();
             if (list.ButtonText("HOF_Setting_Reset".Translate()))
             {
                 s.Reset();
             }
 
+            contentHeight = list.CurHeight;
             list.End();
+            Widgets.EndScrollView();
+        }
+
+        /// <summary>
+        /// Starts a group: ends the one before it with a divider line, then shows the heading
+        /// in medium text and indents the group's settings under it.
+        /// </summary>
+        private static void GroupHeading(Listing_Standard list, string heading, bool first = false)
+        {
+            if (!first)
+            {
+                EndGroup(list);
+                list.GapLine();
+            }
+            Text.Font = GameFont.Medium;
+            list.Label(heading);
+            Text.Font = GameFont.Small;
+            // Indent only moves rows right, so narrow the column too, or rows spill off the right edge.
+            list.Indent(GroupIndent);
+            list.ColumnWidth -= GroupIndent;
+        }
+
+        private static void EndGroup(Listing_Standard list)
+        {
+            list.Outdent(GroupIndent);
+            list.ColumnWidth += GroupIndent;
         }
 
         /// <summary>A reel control's name, and a button showing what it's bound to. Click it to change it.</summary>
@@ -230,7 +272,7 @@ namespace HandsOnFishing
         /// on the rail where the default value is. The default's tooltip uses defaultFormat,
         /// or shows it as a percentage if that is null.
         /// </summary>
-        private static float Slider(Listing_Standard list, string label, float value, float min, float max, float defaultValue, string defaultFormat)
+        private static float Slider(Listing_Standard list, string label, float value, float min, float max, float defaultValue, string defaultFormat, string description = null)
         {
             Rect row = list.GetRect(30f);
             Text.Anchor = TextAnchor.MiddleLeft;
@@ -246,7 +288,8 @@ namespace HandsOnFishing
 
             float result = Widgets.HorizontalSlider(slider, value, min, max, middleAlignment: true);
             string shown = defaultFormat == null ? defaultValue.ToStringPercent() : defaultValue.ToString(defaultFormat);
-            TooltipHandler.TipRegion(row, "HOF_Setting_Default".Translate(shown));
+            string tip = "HOF_Setting_Default".Translate(shown);
+            TooltipHandler.TipRegion(row, description.NullOrEmpty() ? tip : description + "\n\n" + tip);
             list.Gap(list.verticalSpacing);
             return result;
         }

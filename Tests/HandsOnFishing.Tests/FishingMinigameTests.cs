@@ -13,6 +13,121 @@ namespace HandsOnFishing.Tests
             return new FishingMinigame(skill, rarity, difficulty, new Random(seed));
         }
 
+        /// <summary>
+        /// Plays many games of one fight style, following the fish, and returns the share of
+        /// time the fish was nearly still and the share it spent in the bottom third.
+        /// </summary>
+        private static (double Still, double Low) StyleMovement(FightStyle style)
+        {
+            int ticks = 0, still = 0, low = 0;
+            for (int seed = 0; ticks < 60 * 600; seed++)
+            {
+                var game = NewGame(skill: 10, seed: seed);
+                if (game.Style != style)
+                {
+                    continue;
+                }
+                game.Start();
+                while (game.Outcome == MinigameOutcome.InProgress && game.Elapsed < 30f)
+                {
+                    float before = game.FishPos;
+                    game.Step(Tick, reeling: game.FishPos > (game.ZonePos + game.ZoneTop) / 2f);
+                    if (game.CountingDown)
+                    {
+                        continue;
+                    }
+                    ticks++;
+                    if (Math.Abs(game.FishPos - before) / Tick < 0.05f)
+                    {
+                        still++;
+                    }
+                    if (game.FishPos < 1f / 3f)
+                    {
+                        low++;
+                    }
+                }
+            }
+            return ((double)still / ticks, (double)low / ticks);
+        }
+
+        [Theory]
+        [InlineData(0.5f, 0.2f)]
+        [InlineData(1f, 0.2f)]
+        [InlineData(1.5f, 0.18f)]
+        [InlineData(2f, 0.16f)]
+        public void The_catch_bar_fills_more_slowly_only_above_normal_difficulty(float difficulty, float fillPerSecond)
+        {
+            var game = NewGame(difficulty: difficulty);
+            game.Start();
+            game.Step(FishingMinigame.CountdownSeconds, reeling: false);
+            float start = game.Progress;
+
+            // Right after the countdown the fish is in the middle of the zone, so a few ticks fill the bar.
+            const int Ticks = 6;
+            for (int i = 0; i < Ticks; i++)
+            {
+                game.Step(Tick, reeling: false);
+                Assert.True(game.FishInZone);
+            }
+
+            Assert.Equal(fillPerSecond * Ticks * Tick, game.Progress - start, 4);
+        }
+
+        [Fact]
+        public void Fish_tire_as_the_fight_goes_on()
+        {
+            // Average fish speed in the first 10 seconds of play and after 40. The player follows
+            // the fish only while the catch bar is under half, so games last. Tiring depends on
+            // time, not on the catch bar.
+            double early = 0, late = 0;
+            int earlyTicks = 0, lateTicks = 0;
+            for (int seed = 0; seed < 300; seed++)
+            {
+                var game = NewGame(skill: 20, difficulty: 0.5f, seed: seed);
+                game.Start();
+                while (game.Outcome == MinigameOutcome.InProgress && game.PlaySeconds < 50f)
+                {
+                    float before = game.FishPos;
+                    bool follow = game.Progress < 0.5f;
+                    game.Step(Tick, reeling: follow && game.FishPos > (game.ZonePos + game.ZoneTop) / 2f);
+                    double speed = Math.Abs(game.FishPos - before) / Tick;
+                    if (game.CountingDown || game.Surging)
+                    {
+                        continue;
+                    }
+                    if (game.PlaySeconds < 10f)
+                    {
+                        early += speed;
+                        earlyTicks++;
+                    }
+                    else if (game.PlaySeconds > 40f)
+                    {
+                        late += speed;
+                        lateTicks++;
+                    }
+                }
+            }
+
+            Assert.True(lateTicks > 0, "No game lasted past 40 seconds.");
+            Assert.Equal(0f, NewGame().Tiredness);
+            Assert.True(late / lateTicks < 0.75 * (early / earlyTicks), $"Early {early / earlyTicks:0.00}/s, late {late / lateTicks:0.00}/s.");
+        }
+
+        [Fact]
+        public void Each_fight_style_moves_in_its_own_way()
+        {
+            var steady = StyleMovement(FightStyle.Steady);
+            var darter = StyleMovement(FightStyle.Darter);
+            var diver = StyleMovement(FightStyle.Diver);
+
+            // Darters hold still between dashes; Steady fish never stop.
+            Assert.True(darter.Still > 0.2, $"Darters were still {darter.Still:P0} of the time.");
+            Assert.True(steady.Still < 0.1, $"Steady fish were still {steady.Still:P0} of the time.");
+            // Divers hug the bottom.
+            Assert.True(diver.Low > 1.5 * steady.Low, $"Divers spent {diver.Low:P0} low, Steady fish {steady.Low:P0}.");
+            Assert.True(diver.Low > 1.5 * darter.Low, $"Divers spent {diver.Low:P0} low, Darters {darter.Low:P0}.");
+        }
+
         [Fact]
         public void Nothing_moves_until_Start_is_pressed()
         {
