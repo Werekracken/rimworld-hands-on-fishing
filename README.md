@@ -55,7 +55,7 @@ Hands-On Fishing was built with agentic AI coding (Claude Code) by a software en
 
 ```
 About/About.xml                  Mod metadata
-About/Preview.png                The mod list and Workshop preview (an animated PNG)
+About/Preview.png                The Workshop preview: an animated GIF under the name RimWorld uploads
 CHANGELOG.md                     What changed in each release
 MECHANICS.md                     The minigame's exact rules and numbers
 TRANSLATING.md                   How to translate the mod
@@ -128,7 +128,7 @@ The published mod is `About/`, `1.7/`, `Defs/`, `Languages/`, `Patches/`, and `L
 
 The first upload writes `About/PublishedFileId.txt`. Commit it: it ties future uploads to the same Workshop page.
 
-RimWorld uploads `About/Preview.png` as the Workshop preview, but not the page text or extra images. On the Workshop page, paste `Workshop/Description.bbcode` into the description, and add `Workshop/Settings.png` under **Add/edit images & videos**. Update the description whenever the README changes, so they stay in step.
+RimWorld uploads `About/Preview.png` as the Workshop preview, but not the page text or extra images. The preview is really a GIF: Steam keeps GIFs animated but shows PNGs as still JPEGs. RimWorld 1.7 can't read GIFs, so its own mod list can't show the preview, the same trade-off other mods with animated covers make. On the Workshop page, paste `Workshop/Description.bbcode` into the description, and add `Workshop/Settings.png` under **Add/edit images & videos**. Update the description whenever the README changes, so they stay in step.
 
 For each release, bump `<modVersion>` in `About/About.xml` and add the release's notes to [CHANGELOG.md](CHANGELOG.md). RimWorld's uploader only sends an automatic change note ("Initial upload." or "Update on" a date), so after uploading, replace it with the release's notes on the Workshop page's **Change Notes** tab.
 
