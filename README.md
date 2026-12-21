@@ -54,9 +54,11 @@ Hands-On Fishing was built with agentic AI coding (Claude Code) by a software en
 
 ```
 About/About.xml                  Mod metadata
+About/Preview.png                The mod list and Workshop preview (an animated PNG)
 MECHANICS.md                     The minigame's exact rules and numbers
 TRANSLATING.md                   How to translate the mod
 Workshop/Description.bbcode      The Steam Workshop page text (Steam's BBCode)
+Workshop/Settings.png            A screenshot of the mod settings, for the Workshop page
 LICENSE                          MIT
 Tools/LinkMod.ps1                Links the mod into RimWorld's Mods folder, publishable files only
 1.7/Assemblies/                  Build output (not committed)
