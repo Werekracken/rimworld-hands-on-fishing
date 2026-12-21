@@ -36,6 +36,9 @@ namespace HandsOnFishing
         // Space between the bar panel and the text column.
         private const float ColumnGap = 20f;
         private const float FishSize = 40f;
+        // The water bar's orange outline during a surge and its warning.
+        private const int SurgeOutlineWidth = 3;
+        private const float WarningPulseSeconds = 0.375f;
         private const int WaterBands = 24;
         private const float SectionGap = 20f;
         // The same gap between the water and each channel, clearly wider than a channel,
@@ -209,19 +212,19 @@ namespace HandsOnFishing
             Widgets.DrawBox(zone, 2);
             GUI.color = Color.white;
 
-            // Fish, flashing orange before and during a surge (only while the game is running)
+            // Fish: orange with a "!" during a surge (only while the game is running)
+            bool running = game.Outcome == MinigameOutcome.InProgress;
+            bool surging = running && game.Surging;
             float fishCenterY = YFor(track, game.FishPos);
             Rect fishRect = new Rect(track.center.x - FishSize / 2f, fishCenterY - FishSize / 2f, FishSize, FishSize);
-            bool surgeShown = game.Outcome == MinigameOutcome.InProgress && (game.SurgeWarning || game.Surging);
-            if (surgeShown)
+            if (surging)
             {
-                bool flash = game.Surging || Mathf.Repeat(game.Elapsed, 0.25f) < 0.125f;
-                GUI.color = flash ? SurgeColor : Color.white;
+                GUI.color = SurgeColor;
             }
             Widgets.DrawTextureFitted(fishRect, fishIcon, 1f);
             GUI.color = Color.white;
 
-            if (surgeShown)
+            if (surging)
             {
                 Text.Font = GameFont.Medium;
                 Text.Anchor = TextAnchor.MiddleLeft;
@@ -232,8 +235,33 @@ namespace HandsOnFishing
                 Text.Font = GameFont.Small;
             }
 
-            GUI.color = new Color(1f, 1f, 1f, 0.4f);
-            Widgets.DrawBox(track, 1);
+            DrawTrackOutline(track, surging, running && game.SurgeWarning);
+        }
+
+        /// <summary>
+        /// The water bar's outline, which shows surges where the player is already looking:
+        /// faint white normally, pulsing orange during the warning, solid orange during the surge.
+        /// It's drawn just outside the water so it never hides the fish.
+        /// </summary>
+        private void DrawTrackOutline(Rect track, bool surging, bool warning)
+        {
+            if (surging)
+            {
+                GUI.color = SurgeColor;
+                Widgets.DrawBox(track.ExpandedBy(SurgeOutlineWidth), SurgeOutlineWidth);
+            }
+            else if (warning)
+            {
+                // A smooth pulse, slow enough to notice: about two in the 0.75-second warning.
+                float pulse = 0.5f - 0.5f * Mathf.Cos(2f * Mathf.PI * game.Elapsed / WarningPulseSeconds);
+                GUI.color = new Color(SurgeColor.r, SurgeColor.g, SurgeColor.b, Mathf.Lerp(0.15f, 1f, pulse));
+                Widgets.DrawBox(track.ExpandedBy(SurgeOutlineWidth), SurgeOutlineWidth);
+            }
+            else
+            {
+                GUI.color = new Color(1f, 1f, 1f, 0.4f);
+                Widgets.DrawBox(track, 1);
+            }
             GUI.color = Color.white;
         }
 

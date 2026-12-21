@@ -71,7 +71,7 @@ Fishing comes from Odyssey and needs water, research, and a zone.
    - The **Result**, once the minigame ends.
 3. **Hold the left mouse button or Space** to raise the green reel zone. Let go and it sinks.
 4. Keep the fish inside the zone to fill the **Catch** meter (the green bar next to the water). It drains while the fish is outside the zone.
-5. When the fish flashes orange with a **!**, it is about to **surge**. During a surge, *let go*. Reeling while a surging fish is in your zone fills the **Tension** meter (the orange bar beside Catch), and full tension snaps the line.
+5. When the water bar's outline pulses orange, the fish is about to **surge**. During the surge, the outline is solid orange and the fish turns orange with a **!**: *let go*. Reeling while a surging fish is in your zone or climbing fills the **Tension** meter (the orange bar beside Catch), and full tension snaps the line.
 6. Afterwards, click **Done**. The time speed goes back to what it was.
 
 For the exact rules and numbers, see [MECHANICS.md](MECHANICS.md).

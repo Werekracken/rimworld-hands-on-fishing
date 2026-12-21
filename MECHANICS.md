@@ -103,8 +103,8 @@ Targets are always kept between 3% and 97%.
 A surge is a burst of strength.
 
 - **Timing:** the time between surges is random, 3 to 6 seconds, multiplied by (1.2 − 0.5 × strength). With the default difficulty, that's about 3.1–6.5 seconds for common catches and 2.8–5.8 seconds for rare ones. Stronger fish surge more often. The first surge comes that long after the countdown.
-- **Warning:** for the last 0.75 seconds before a surge, the fish flashes orange with a "!", and the status says "A surge is coming!".
-- **The surge:** lasts 1.0 to 1.6 seconds. The fish stays orange and the status says "Surge! Go easy on the line." The fish's top speed and acceleration are both multiplied by 1.8, and it immediately heads somewhere new:
+- **Warning:** for the last 0.75 seconds before a surge, the water bar's outline pulses orange, and the status says "A surge is coming!". The fish looks normal.
+- **The surge:** lasts 1.0 to 1.6 seconds. The water bar's outline turns solid orange, the fish turns orange with a "!", and the status says "Surge! Go easy on the line." The fish's top speed and acceleration are both multiplied by 1.8, and it immediately heads somewhere new:
   - steady fish: a move of 15–50% of the bar
   - darters: any spot from 5% to 95%
   - divers: a climb to between 50% and 95%
