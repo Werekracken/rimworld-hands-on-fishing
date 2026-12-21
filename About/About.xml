@@ -3,6 +3,8 @@
   <name>Hands-On Fishing</name>
   <author>Werekracken</author>
   <packageId>Werekracken.HandsOnFishing</packageId>
+  <!-- Shown in RimWorld's mod list. Bump it with each release, and add its notes to CHANGELOG.md. -->
+  <modVersion>1.0.0</modVersion>
   <!-- Shown as a link on the mod's page in RimWorld's mod list. -->
   <url>https://github.com/Werekracken/rimworld-hands-on-fishing</url>
   <!-- Odyssey's own marlin picture, loaded from the game, so no art is copied into the mod. -->
