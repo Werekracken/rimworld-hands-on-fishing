@@ -1,44 +1,48 @@
-Take the rod yourself. While a colonist is fishing, select them and click [b]Play fishing minigame[/b] to fight the fish by hand. Win, and you land the very catch RimWorld rolled. Lose, and the fish gets away.
+[h2]About[/h2]
+While a colonist is fishing, select them and click [b]Play fishing minigame[/b] to fight the fish by hand. Win, and you land the very catch RimWorld rolled. Lose, and the fish gets away. Win or lose, a good fight earns bonus Animals experience.
 
-[h2]How to play[/h2]
 [list]
 [*]Hold left mouse or Space to raise the reel zone. Let go and it sinks. You can change both controls in Mod settings.
 [*]Keep the fish in the zone to fill the Catch bar before it drains.
-[*]Fish turns orange? Ease off, or the line can snap.
-[*]The minigame waits for you to press Start, and pauses RimWorld while you play.
+[*]Fish surges and turns orange? Ease off, or the tension can snap the line.
+[*]The minigame pauses RimWorld while you play.
 [/list]
 
-[h2]Why play it[/h2]
+[h2]Details[/h2]
 [list]
-[*][b]Animals experience.[/b] Landing the fish earns a solid bonus. A hard fight that's lost still earns some. Raise the difficulty and the bonus grows, up to ×2, if you can still land the fish.
+[*][b]Animals experience.[/b] Landing the fish earns a solid bonus. A hard fight that's lost still earns some.
 [*][b]See what's on the hook.[/b] The window shows the real catch, rolled by Odyssey's own fishing, so you know when a rare one is hooked.
-[*][b]A fair challenge.[/b] Rarer catches fight harder, and a higher Animals skill gives you a bigger reel zone.
-[*][b]Fish with personality.[/b] Each fish sweeps, darts, or dives in its own style, and it tires as the fight goes on.
+[*][b]Fish with personality.[/b] Each fish sweeps, darts, or dives in its own style, and it tires as the fight goes on. Rarer catches fight harder.
+[*][b]Skill matters.[/b] A higher Animals skill gives you a bigger reel zone.
 [*][b]A small mood boost[/b] for landing a fighter.
 [/list]
 
-It's entirely optional: fishing works exactly as normal if you never press the button. Playing ends that fishing trip, win or lose, and the colonist takes a 6-hour break from fishing. That's for balance: the minigame can pay more experience than a normal trip, and without the break, ending the trip early would free the colonist for other work while they'd normally still be fishing.
+It's entirely optional: fishing works exactly as normal if you never press the button. Playing ends that fishing trip, win or lose, and for balance the colonist takes a 6-hour break from fishing.
 
-[b]When to press the button:[/b] timing doesn't change the minigame's reward. The colonist earns normal fishing experience while waiting for a bite, so pressing late gives more for that trip, but only what normal fishing would have given anyway. Pressing early gets the bonus sooner and frees the colonist for other work. Wait too long and a fish bites, the trip ends normally, and the button is gone until the next trip.
+[b]Difficulty[/b] goes from 50% to 200%. 100% is a fair challenge for most players, 50% is gentler, 150% is for players who find 100% easy, and 200% is brutal. Harder settings pay more experience, up to ×2, if you can still land the fish. Difficulty, the experience rewards, the break, the mood boost, and both reel controls can all be changed in Mod settings.
 
-[h2]Settings[/h2]
-Difficulty, the experience rewards, the cooldown, the mood boost, and the two reel controls can all be changed in Mod settings.
-
-[b]Difficulty[/b] goes from 50% to 200%. 100% is a fair challenge for most players. 50% is gentler, and only trims the experience to ×0.75. 150% is for players who find 100% easy, and 200% is brutal, for those who have mastered the minigame. Harder settings pay more experience, up to ×2, if you can still land the fish.
+The [url=https://github.com/Werekracken/rimworld-hands-on-fishing/blob/main/MECHANICS.md]exact rules and numbers[/url], a [url=https://github.com/Werekracken/rimworld-hands-on-fishing/blob/main/TRANSLATING.md]translation guide[/url], and the [url=https://github.com/Werekracken/rimworld-hands-on-fishing]source code[/url] are on GitHub.
 
 [h2]Compatibility[/h2]
 [list]
 [*][b]Requires[/b] RimWorld 1.7 and the Odyssey expansion. No Harmony needed.
-[*]Works with [b]Vanilla Fishing Expanded[/b]: its extra fish and treasures show up in the minigame.
-[*]Works with [b]Vanilla Skills Expanded[/b]: its passions change the experience you earn, and the result screen shows it.
-[*]Safe to add to an existing save.
+[*][b]Vanilla Fishing Expanded:[/b] its extra fish and treasures show up in the minigame.
+[*][b]Vanilla Skills Expanded:[/b] its passions change the experience you earn, and the result shows it.
+[*][b]Mods that change fishing work:[/b] load Hands-On Fishing after them.
 [/list]
 
-[h2]Translations[/h2]
-All text can be translated, and translations are welcome. The [url=https://github.com/Werekracken/rimworld-hands-on-fishing/blob/main/TRANSLATING.md]translation guide[/url] explains how.
+[h2]FAQ[/h2]
+[b]Q: Performance impact?[/b]
+A: Negligible. Nothing runs every tick: the mod only checks a colonist's fishing break when RimWorld assigns fishing work, and RimWorld is paused while you play.
 
-[h2]More[/h2]
-The [url=https://github.com/Werekracken/rimworld-hands-on-fishing/blob/main/MECHANICS.md]exact rules and numbers[/url] and the [url=https://github.com/Werekracken/rimworld-hands-on-fishing]source code[/url] are on GitHub.
+[b]Q: Can it safely be added to an existing save?[/b]
+A: Yes. Colonists in an existing save get the button the next time they go fishing.
 
-[h2]AI disclosure[/h2]
-Hands-On Fishing was built with agentic AI coding (Claude Code) by a software engineer. I set the design and requirements, steered the work in small, reviewed steps, rejected what didn't fit, and playtested and tuned every change in-game. The AI wrote much of the code and documentation under that direction. The mod contains no AI-generated art or audio: its images are RimWorld's own art and screenshots of the minigame.
+[b]Q: Can it safely be removed from a game?[/b]
+A: Yes. If a colonist still has the "landed a fighter" mood when you remove it, RimWorld logs one error when you load the save and drops the mood. Everything else carries on normally.
+
+[b]Q: When should I press the button?[/b]
+A: Any time while the colonist waits for a bite. Timing doesn't change the minigame's reward, and pressing early frees the colonist for other work sooner. Wait too long and a fish bites, the trip ends normally, and the button is gone until the next trip.
+
+[b]Q: Was AI used?[/b]
+A: Yes. The code and documentation were written with AI assistance (Claude Code). There's no AI-generated art or audio.

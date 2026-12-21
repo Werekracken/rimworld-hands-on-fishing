@@ -7,7 +7,7 @@
   <url>https://github.com/Werekracken/rimworld-hands-on-fishing</url>
   <!-- Odyssey's own marlin picture, loaded from the game, so no art is copied into the mod. -->
   <modIconPath>Things/Item/Fish/Marlin/Marlin_a</modIconPath>
-  <description>Take the rod yourself. While a colonist is fishing, select them and click "Play fishing minigame" to fight the fish by hand.
+  <description>While a colonist is fishing, select them and click "Play fishing minigame" to fight the fish by hand.
 
 Hold the left mouse button (or Space) to raise your reel zone and keep the fish inside it until the Catch bar fills. When the fish surges, ease off or the line may snap. Each fish fights in one of three styles, and it tires as the fight goes on.
 
