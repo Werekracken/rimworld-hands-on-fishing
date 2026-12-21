@@ -15,7 +15,7 @@
   <HOF_Style_Darter>It darts around!</HOF_Style_Darter>
   <HOF_Style_Diver>It keeps diving deep.</HOF_Style_Diver>
   <HOF_HowToPlayHeading>How to play</HOF_HowToPlayHeading>
-  <HOF_HowToPlay>  - Hold left mouse or Space to raise the green zone.\n  - Keep the fish inside it to fill the Catch bar.\n  - Fish flashing orange? Ease off.\n  - Reeling during a surge builds tension that can snap the line.</HOF_HowToPlay>
+  <HOF_HowToPlay>  - Hold left mouse or Space to raise the reel zone. Let go and it sinks.\n  - Keep the fish in the zone to fill the Catch bar before it drains.\n  - Fish turns orange? Ease off, or the line can snap.</HOF_HowToPlay>
   <HOF_Countdown>Starting in {0}...</HOF_Countdown>
   <HOF_Catch>Catch</HOF_Catch>
   <HOF_Tension>Tension</HOF_Tension>
