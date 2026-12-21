@@ -58,7 +58,7 @@ It grows by 0.5% of the bar per skill level. The Difficulty setting then scales 
 Zone size has a steep effect at the small end. In testing, a zone below about 18% became nearly impossible to hold on a fish, because the zone's own bobbing up and down is then bigger than the zone.
 
 **Movement:**
-- Holding the left mouse button or Space pushes the zone up with an acceleration of 260%/s². Letting go lets it fall at 200%/s².
+- Holding either reel control (by default the left mouse button and Space; both can be changed in the mod settings) pushes the zone up with an acceleration of 260%/s². Letting go lets it fall at 200%/s².
 - Its speed is capped at 120%/s either way.
 - It has momentum. Letting go while it's rising, it keeps rising briefly before falling. Starting from rest, it takes about half a second to reach top speed.
 - At the bottom, if it hits faster than 20%/s, it bounces back up at 35% of that speed. Otherwise it stops.

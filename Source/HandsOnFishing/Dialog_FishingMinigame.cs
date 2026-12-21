@@ -110,8 +110,7 @@ namespace HandsOnFishing
             {
                 return;
             }
-            bool reeling = Input.GetMouseButton(0) || Input.GetKey(KeyCode.Space);
-            game.Step(dt, reeling);
+            game.Step(dt, ReelControls.Held());
         }
 
         public override void DoWindowContents(Rect inRect)
@@ -121,10 +120,16 @@ namespace HandsOnFishing
                 AdvanceSimulation();
             }
 
-            // Space is RimWorld's pause key. Swallow it here so reeling doesn't toggle pause.
-            if (Event.current.type == EventType.KeyDown && Event.current.keyCode == KeyCode.Space)
+            // Swallow the reel keys so RimWorld doesn't act on them too, and always Space,
+            // RimWorld's pause key, so it can't toggle pause behind the window.
+            if (Event.current.type == EventType.KeyDown)
             {
-                Event.current.Use();
+                KeyCode key = Event.current.keyCode;
+                var s = HandsOnFishingMod.Settings;
+                if (key == KeyCode.Space || key == s.reelKey1 || key == s.reelKey2)
+                {
+                    Event.current.Use();
+                }
             }
 
             float top = inRect.y;
@@ -293,7 +298,11 @@ namespace HandsOnFishing
         /// </summary>
         private void DrawInfoPanel(Rect side)
         {
-            float y = DrawSection(side, side.y, "HOF_HowToPlayHeading".Translate(), "HOF_HowToPlay".Translate());
+            var s = HandsOnFishingMod.Settings;
+            string howToPlay = "HOF_HowToPlay".Translate(
+                ReelControls.Label(s.reelKey1).Named("KEY1"),
+                ReelControls.Label(s.reelKey2).Named("KEY2"));
+            float y = DrawSection(side, side.y, "HOF_HowToPlayHeading".Translate(), howToPlay);
             y = DrawDivider(side, y);
 
             // Status: big and colored, with room for its longest message so the text below doesn't jump.

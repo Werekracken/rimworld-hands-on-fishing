@@ -10,6 +10,8 @@ namespace HandsOnFishing
         public const float DefaultXpSuccess = 500f;
         public const float DefaultDifficulty = 1f;
         public const float DefaultCooldownHours = 6f;
+        public const KeyCode DefaultReelKey1 = KeyCode.Mouse0;
+        public const KeyCode DefaultReelKey2 = KeyCode.Space;
 
         public float xpPerZoneSecond = DefaultXpPerZoneSecond;
         public float xpEffortCap = DefaultXpEffortCap;
@@ -17,6 +19,9 @@ namespace HandsOnFishing
         public float difficulty = DefaultDifficulty;
         public float cooldownHours = DefaultCooldownHours;
         public bool moodBuff = true;
+        // The two controls that reel in. Each is a keyboard key or a mouse button.
+        public KeyCode reelKey1 = DefaultReelKey1;
+        public KeyCode reelKey2 = DefaultReelKey2;
 
         public override void ExposeData()
         {
@@ -27,6 +32,14 @@ namespace HandsOnFishing
             Scribe_Values.Look(ref difficulty, "difficulty", DefaultDifficulty);
             Scribe_Values.Look(ref cooldownHours, "cooldownHours", DefaultCooldownHours);
             Scribe_Values.Look(ref moodBuff, "moodBuff", true);
+            Scribe_Values.Look(ref reelKey1, "reelKey1", DefaultReelKey1);
+            Scribe_Values.Look(ref reelKey2, "reelKey2", DefaultReelKey2);
+            if (Scribe.mode == LoadSaveMode.PostLoadInit && (!ReelControls.CanBind(reelKey1) || !ReelControls.CanBind(reelKey2) || reelKey1 == reelKey2))
+            {
+                // A damaged or hand-edited settings file: go back to the defaults.
+                reelKey1 = DefaultReelKey1;
+                reelKey2 = DefaultReelKey2;
+            }
         }
 
         public void Reset()
@@ -37,6 +50,49 @@ namespace HandsOnFishing
             difficulty = DefaultDifficulty;
             cooldownHours = DefaultCooldownHours;
             moodBuff = true;
+            reelKey1 = DefaultReelKey1;
+            reelKey2 = DefaultReelKey2;
+        }
+    }
+
+    /// <summary>The reel controls: reading them, naming them, and what can be bound.</summary>
+    public static class ReelControls
+    {
+        /// <summary>True while either reel control is held.</summary>
+        public static bool Held()
+        {
+            var s = HandsOnFishingMod.Settings;
+            return IsHeld(s.reelKey1) || IsHeld(s.reelKey2);
+        }
+
+        public static bool IsHeld(KeyCode key)
+        {
+            if (IsMouseButton(key))
+            {
+                return Input.GetMouseButton(key - KeyCode.Mouse0);
+            }
+            return key != KeyCode.None && Input.GetKey(key);
+        }
+
+        public static bool IsMouseButton(KeyCode key) => key >= KeyCode.Mouse0 && key <= KeyCode.Mouse6;
+
+        /// <summary>Escape always cancels in RimWorld, so it can't reel.</summary>
+        public static bool CanBind(KeyCode key) => key != KeyCode.None && key != KeyCode.Escape;
+
+        /// <summary>The control's name for the player, such as "left mouse" or "Space".</summary>
+        public static string Label(KeyCode key)
+        {
+            switch (key)
+            {
+                case KeyCode.Mouse0: return "HOF_Key_LeftMouse".Translate();
+                case KeyCode.Mouse1: return "HOF_Key_RightMouse".Translate();
+                case KeyCode.Mouse2: return "HOF_Key_MiddleMouse".Translate();
+            }
+            if (IsMouseButton(key))
+            {
+                return "HOF_Key_MouseButton".Translate(key - KeyCode.Mouse0 + 1);
+            }
+            return key.ToStringReadable();
         }
     }
 
@@ -51,11 +107,26 @@ namespace HandsOnFishing
 
         public override string SettingsCategory() => "HOF_SettingsCategory".Translate();
 
+        // Which reel control is waiting for a key or mouse button: 0 for none, else 1 or 2.
+        private static int waitingForControl;
+
+        public override void WriteSettings()
+        {
+            // Called when the settings window closes, for example by pressing Escape.
+            waitingForControl = 0;
+            base.WriteSettings();
+        }
+
         public override void DoSettingsWindowContents(Rect inRect)
         {
             var s = Settings;
+            CaptureReelControl(s);
             var list = new Listing_Standard();
             list.Begin(inRect);
+
+            ReelControlRow(list, 1, s.reelKey1, HandsOnFishingSettings.DefaultReelKey1);
+            ReelControlRow(list, 2, s.reelKey2, HandsOnFishingSettings.DefaultReelKey2);
+            list.Gap();
 
             // Landing pays the landing amount; only a lost fight uses the two settings after it.
             s.xpSuccess = Mathf.Round(Slider(list,
@@ -88,6 +159,68 @@ namespace HandsOnFishing
             }
 
             list.End();
+        }
+
+        /// <summary>A reel control's name, and a button showing what it's bound to. Click it to change it.</summary>
+        private static void ReelControlRow(Listing_Standard list, int control, KeyCode key, KeyCode defaultKey)
+        {
+            Rect row = list.GetRect(30f);
+            Text.Anchor = TextAnchor.MiddleLeft;
+            Widgets.Label(row.LeftHalf(), "HOF_Setting_ReelKey".Translate(control));
+            Text.Anchor = TextAnchor.UpperLeft;
+
+            string shown = waitingForControl == control ? (string)"HOF_Setting_PressKey".Translate() : ReelControls.Label(key);
+            if (Widgets.ButtonText(row.RightHalf(), shown))
+            {
+                waitingForControl = control;
+            }
+            TooltipHandler.TipRegion(row, "HOF_Setting_ReelKeyDesc".Translate(ReelControls.Label(defaultKey)));
+            list.Gap(list.verticalSpacing);
+        }
+
+        /// <summary>
+        /// While a reel control waits, binds it to the next key or mouse button pressed. If the
+        /// other control already has it, the two swap, so they never share one.
+        /// </summary>
+        private static void CaptureReelControl(HandsOnFishingSettings s)
+        {
+            Event e = Event.current;
+            if (waitingForControl == 0)
+            {
+                return;
+            }
+            KeyCode pressed = KeyCode.None;
+            if (e.type == EventType.KeyDown)
+            {
+                pressed = e.keyCode;
+            }
+            else if (e.type == EventType.MouseDown)
+            {
+                pressed = KeyCode.Mouse0 + e.button;
+            }
+            if (!ReelControls.CanBind(pressed) || pressed > KeyCode.Mouse6)
+            {
+                return;
+            }
+
+            if (waitingForControl == 1)
+            {
+                if (s.reelKey2 == pressed)
+                {
+                    s.reelKey2 = s.reelKey1;
+                }
+                s.reelKey1 = pressed;
+            }
+            else
+            {
+                if (s.reelKey1 == pressed)
+                {
+                    s.reelKey1 = s.reelKey2;
+                }
+                s.reelKey2 = pressed;
+            }
+            waitingForControl = 0;
+            e.Use();
         }
 
         private static readonly Color DefaultMarkColor = new Color(1f, 1f, 1f, 0.6f);

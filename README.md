@@ -26,7 +26,7 @@ All player-facing text can be translated, and translations are welcome. The [TRA
 - **Opt-in.** Fishing works exactly as normal. A button appears on a selected player colonist (not guests, prisoners, or quest lodgers) while they wait for a bite.
 - **Ends the trip.** Win or lose, the minigame ends that fishing trip. Closing the window before pressing Start, or during the countdown, cancels the minigame with no effect.
 - **Cooldown.** Afterwards the colonist won't take fishing work for 6 in-game hours (adjustable; 0 turns it off). This is for balance: the minigame can pay more XP than a normal trip, and since it ends the trip early, the colonist would otherwise be free for other work while they'd normally still be fishing.
-- **Controls.** Hold the left mouse button or Space to raise the reel zone. Keep the fish inside it until the catch meter fills.
+- **Controls.** Hold the left mouse button or Space to raise the reel zone, and keep the fish inside it until the catch meter fills. You can change both controls in Mod settings, to any key or mouse button.
 - **Twists.**
   - The fish telegraphs **surges**. Reeling against a surge builds **line tension**, and the line snaps when tension is full.
   - The fish **tires** as the catch meter fills.
@@ -72,7 +72,7 @@ Source/HandsOnFishing/           C# project
   FishingJob.cs                  Everything the mod assumes about Odyssey's fishing job
   WorkGiver_FishWithCooldown.cs  Fishing work that skips colonists on cooldown
   Startup.cs                     Adds the comp to humanlike races, defs, textures
-  HandsOnFishingMod.cs           Mod settings
+  HandsOnFishingMod.cs           Mod settings and the reel controls
 Tests/HandsOnFishing.Tests/      Unit and integration tests (not part of the mod)
 Tools/BalanceBot/                Simulated players for tuning difficulty (not part of the mod)
 Tools/Check.ps1                  Runs every check: formatting, analyzers, build, tests

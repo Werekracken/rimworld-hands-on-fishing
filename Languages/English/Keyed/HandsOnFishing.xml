@@ -15,7 +15,7 @@
   <HOF_Style_Darter>It darts around!</HOF_Style_Darter>
   <HOF_Style_Diver>It keeps diving deep.</HOF_Style_Diver>
   <HOF_HowToPlayHeading>How to play</HOF_HowToPlayHeading>
-  <HOF_HowToPlay>  - Hold left mouse or Space to raise the reel zone. Let go and it sinks.\n  - Keep the fish in the zone to fill the Catch bar before it drains.\n  - Fish turns orange? Ease off, or the line can snap.</HOF_HowToPlay>
+  <HOF_HowToPlay>  - Hold {KEY1} or {KEY2} to raise the reel zone. Let go and it sinks.\n  - Keep the fish in the zone to fill the Catch bar before it drains.\n  - Fish turns orange? Ease off, or the line can snap.</HOF_HowToPlay>
   <HOF_Countdown>Starting in {0}...</HOF_Countdown>
   <HOF_Catch>Catch</HOF_Catch>
   <HOF_Tension>Tension</HOF_Tension>
@@ -44,6 +44,13 @@
 
   <!-- Settings -->
   <HOF_SettingsCategory>Hands-On Fishing</HOF_SettingsCategory>
+  <HOF_Setting_ReelKey>Reel control {0}</HOF_Setting_ReelKey>
+  <HOF_Setting_ReelKeyDesc>Hold either reel control to raise the reel zone. Click the button, then press a key or mouse button. Default: {0}.</HOF_Setting_ReelKeyDesc>
+  <HOF_Setting_PressKey>Press a key or mouse button...</HOF_Setting_PressKey>
+  <HOF_Key_LeftMouse>left mouse</HOF_Key_LeftMouse>
+  <HOF_Key_RightMouse>right mouse</HOF_Key_RightMouse>
+  <HOF_Key_MiddleMouse>middle mouse</HOF_Key_MiddleMouse>
+  <HOF_Key_MouseButton>mouse button {0}</HOF_Key_MouseButton>
   <HOF_Setting_XpPerZoneSecond>If the fish gets away: base Animals XP per second it spent in the zone: {0}</HOF_Setting_XpPerZoneSecond>
   <HOF_Setting_XpEffortCap>If the fish gets away: max base XP: {0}</HOF_Setting_XpEffortCap>
   <HOF_Setting_XpSuccess>Base Animals XP for landing the fish: {0}</HOF_Setting_XpSuccess>

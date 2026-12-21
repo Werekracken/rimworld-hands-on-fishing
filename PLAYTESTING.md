@@ -69,7 +69,7 @@ Fishing comes from Odyssey and needs water, research, and a zone.
    - **How to play**, always shown.
    - The **status** in large colored text ("Something's biting!", the countdown, surge warnings, then the result), with what's hooked under it.
    - The **Result**, once the minigame ends.
-3. **Hold the left mouse button or Space** to raise the green reel zone. Let go and it sinks.
+3. **Hold the left mouse button or Space** (the default reel controls) to raise the green reel zone. Let go and it sinks.
 4. Keep the fish inside the zone to fill the **Catch** meter (the green bar next to the water). It drains while the fish is outside the zone.
 5. When the water bar's outline pulses orange, the fish is about to **surge**. During the surge, the outline is solid orange and the fish turns orange with a **!**: *let go*. Reeling while a surging fish is in your zone or climbing fills the **Tension** meter (the orange bar beside Catch), and full tension snaps the line.
 6. Afterwards, click **Done**. The time speed goes back to what it was.
@@ -117,6 +117,7 @@ Note anything that feels off, plus any red errors in the log.
 
 **Settings**
 - [ ] **Options → Mod settings → Hands-On Fishing**: the sliders and checkboxes change the behavior, and they persist after a restart.
+- [ ] **Reel control 1** and **Reel control 2**: click one, then press a key or mouse button, and it changes. Binding a control to the other one's key swaps them. How to play shows the new controls, and both reel in the minigame. **Reset to defaults** brings back left mouse and Space.
 
 **Save/load**
 - [ ] Saving and loading mid-fish works, with no errors.
