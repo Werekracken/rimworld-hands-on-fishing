@@ -37,7 +37,8 @@ Use the name of RimWorld's own language folder, such as `French (Français)`, or
 
 Text in braces is filled in by RimWorld. Keep them, but move them wherever your grammar needs them.
 
-- **Numbers** such as `{0}`, `{FISHING}`, `{BONUS}`, and `{TOTAL}`: keep every one.
+- **Numbers** such as `{0}`, `{FISHING}`, `{BONUS}`, `{GAIN}`, and `{PERCENT}`: keep every one.
+- **Names and phrases** such as `{CATCH}`, `{STYLE}`, `{SKILL}`, `{KEY1}`, and `{PROGRESS}`: keep these too. They're filled in with text that's already translated.
 - **The colonist**, `{PAWN_nameDef}`: you can use any of RimWorld's forms of it, such as `{PAWN_pronoun}`, `{PAWN_possessive}`, or `{PAWN_gender ? ... : ...}` for words that change with gender.
 - Don't add arguments the English text doesn't have. RimWorld can't fill them in.
 

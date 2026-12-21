@@ -8,7 +8,7 @@ Every height and position is a fraction of the **water bar**, the tall blue colu
 
 ## The window
 
-On the left are the water bar, then the **Catch** meter (green) and the **Tension** meter (orange). All the text is on the right, in three sections separated by lines:
+On the left are the water bar, then the **Catch** bar (green) and the **Tension** bar (orange). All the text is on the right, in three sections separated by lines:
 
 1. **How to play.** Always shown.
 2. **Status.** In large colored text: what's happening right now ("Something's biting!", the countdown, surge warnings, then the result). Under it, what's hooked and how it fights, for example "Hooked: Bass. It sweeps slowly from end to end."
@@ -94,7 +94,6 @@ With the default difficulty, and before the style's speed, a fresh fish's top sp
 The balance bot shows how different they look: Darters are still about a third of the time, Divers spend about 45% of their time in the bottom third of the bar (the others about 20%), and Steady fish turn around least often.
 
 Targets are always kept between 3% and 97%.
-
 
 ## Surges
 
@@ -187,6 +186,7 @@ Common fish at each Difficulty (average / experienced player):
 So 50% suits someone new to this kind of minigame, 100% is a fair challenge for someone who has played minigames like it, 150% is hard even for them, and 200% is for players who have mastered it. The bots lose almost every fish at 200%, but they're tuned to play like ordinary people. A player who has mastered the minigame does much better.
 
 Earlier versions were tuned with bots that reacted in 0.06–0.12 seconds, faster than any person, which made the real minigame far too hard.
+
 ## What's on the hook
 
 What's on the hook sets the fish strength (see "Fish strength"): rarer catches fight a little harder. Everything else is the same for every catch. The fight style is random every minigame, so a seal corpse can "dart" too. For rare catches, which often aren't fish, the window names the item but doesn't describe how it swims.
@@ -218,7 +218,7 @@ All amounts below are the defaults, and all can be changed in the mod settings. 
 - **If it gets away:** 15 XP for every second the fish spent in your zone, up to 300. A long, hard fight is still rewarded, but always with less than landing the fish. (If the settings put this cap above the landing amount, landing pays whichever is higher.)
 - These are base amounts at 100% difficulty. The Difficulty setting multiplies them (see "The Difficulty setting"). Then, like all skill XP in RimWorld, they're multiplied by passion (none ×0.35, minor ×1, major ×1.5), learning-rate stats, and ×0.2 once the colonist has learned over 4000 XP that day. When this multiplier is below 1, the result shows it, and says if the daily limit is the reason. For example, a colonist with no passion who has hit the daily limit learns at ×0.07, so 300 base XP becomes 21.
 - The colonist keeps the XP they earned while fishing before the minigame started: 0.025 base XP per tick spent waiting for a bite. The result shows "Fishing N + minigame bonus N.", plus any multipliers other than ×1 (difficulty and learning rate). Hovering that line explains the learning rate. The message after closing repeats the skill line: the bonus and how much of a level it gained.
-- Under the result, an Animals skill bar shows the colonist's progress toward their next level, in two tones: the progress they already had in gray, then this minigame's bonus in a brighter gray, with how much of the level it gained. At the bottom, just above Done, a line says what closing the window does. If the bonus levels them up, it says so. Each level costs more XP than the last (1,000 from level 0, 10,000 from level 9, 30,000 from level 19), so the same bonus is a much bigger step for a low-skill colonist.
+- Under the result, an Animals skill bar shows the colonist's progress toward their next level, in two tones: the progress they already had in gray, then this minigame's bonus in a brighter gray, with how much of the level it gained. If the bonus levels them up, it says so. At the bottom, just above Done, a line says what closing the window does. Each level costs more XP than the last (1,000 from level 0, 10,000 from level 9, 30,000 from level 19), so the same bonus is a much bigger step for a low-skill colonist.
 
 **Mood:** landing the fish gives "landed a fighter", +3 mood for 1 day.
 

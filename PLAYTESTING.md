@@ -70,8 +70,8 @@ Fishing comes from Odyssey and needs water, research, and a zone.
    - The **status** in large colored text ("Something's biting!", the countdown, surge warnings, then the result), with what's hooked under it.
    - The **Result**, once the minigame ends.
 3. **Hold the left mouse button or Space** (the default reel controls) to raise the green reel zone. Let go and it sinks.
-4. Keep the fish inside the zone to fill the **Catch** meter (the green bar next to the water). It drains while the fish is outside the zone.
-5. When the water bar's outline pulses orange, the fish is about to **surge**. During the surge, the outline is solid orange and the fish turns orange with a **!**: *let go*. Reeling while a surging fish is in your zone or climbing fills the **Tension** meter (the orange bar beside Catch), and full tension snaps the line.
+4. Keep the fish inside the zone to fill the **Catch** bar (the green bar next to the water). It drains while the fish is outside the zone.
+5. When the water bar's outline pulses orange, the fish is about to **surge**. During the surge, the outline is solid orange and the fish turns orange with a **!**: *let go*. Reeling while a surging fish is in your zone or climbing fills the **Tension** bar (the orange bar beside Catch), and full tension snaps the line.
 6. Afterwards, click **Done**. The time speed goes back to what it was.
 
 For the exact rules and numbers, see [MECHANICS.md](MECHANICS.md).
@@ -84,10 +84,10 @@ Note anything that feels off, plus any red errors in the log.
 - [ ] Appears only while a colonist is fishing, and only when that colonist is the only thing selected.
 - [ ] Is greyed out ("still heading to the fishing spot") while they walk there.
 - [ ] Closing the window before **Start** (Cancel or Esc), or during the 3-2-1 countdown, cancels with no effect: the colonist keeps fishing, and you can click the button again.
-- [ ] The Catch and Tension meters are easy to look at, evenly spaced, and easy to tell apart.
 - [ ] Doesn't appear on guests, prisoners, or quest lodgers. (Debug actions → spawn a pawn of another faction, if you want to try this.)
 
 **The minigame**
+- [ ] The Catch and Tension bars are easy to look at, evenly spaced, and easy to tell apart.
 - [ ] RimWorld stays paused the whole time, and Space doesn't unpause it.
 - [ ] Each outcome is reachable: land it, let it escape, snap the line, and **Give up** or **Esc**.
 - [ ] Difficulty feels fair across skill levels. A low-skill colonist gets a smaller zone. (Debug actions → "Set skill" changes Animals quickly.)
@@ -96,16 +96,13 @@ Note anything that feels off, plus any red errors in the log.
 - [ ] Before Start and during the countdown, the status shows what's hooked but not how it fights. The fight style appears when play begins, without moving the text below it. With dev mode on, it shows from the start.
 - [ ] In a long fight, the fish visibly tires: after about half a minute it moves slower and surges less often.
 - [ ] The three fight styles feel different: "sweeps slowly", "darts, then holds still", and "hugs the bottom". Steady fish glide from end to end, Darters dash and stop, and Divers stay low, then bolt up and plunge back.
-- [ ] Nothing in the window overlaps or gets cut off: the three text sections, the dividers between them, and the meter labels. The text under the status doesn't jump when a surge message appears.
+- [ ] Nothing in the window overlaps or gets cut off: the three text sections, the dividers between them, and the bar labels. The text under the status doesn't jump when a surge message appears.
 - [ ] The fish moves smoothly: it speeds up and slows down, with no stutter or shaking. Darters stop and start much more sharply than Steady fish.
 
 **Rewards**
 - [ ] The result shows "Fishing N + minigame bonus N." "Fishing" grows the longer the colonist had been fishing before you started the minigame. After closing, the message in the top left shows the same skill line as the result: "Animals N: +N XP, N% of the level gained", or the level-up line.
 - [ ] Landing the fish earns 500 base XP. A long fight that's lost still earns a fair bonus (up to 300 base XP), always less than a win. Both are scaled by learning modifiers. When the learning rate is below ×1, the result says so, and mentions the daily limit if that's the cause.
 - [ ] The Animals XP bar rises: open the colonist's **Bio** tab and hover over Animals.
-
-**Mod settings**
-- [ ] Each slider has a small mark at its default, and hovering a slider shows "Default: X." Hovering Difficulty also shows a short guide to the settings (50%, 100%, 150%, 200%) and what changes above 100%.
 - [ ] After landing a fish, the colonist immediately lands a real catch (fish appear next to them), and their fishing trip ends.
 - [ ] **The catch matches the picture and the "Hooked:" line** in the minigame window. To test the unusual cases, see "Forcing uncommon and rare catches" below.
 - [ ] After losing a fish (escaped, snapped, or gave up), the fishing trip ends with no catch.
@@ -120,6 +117,7 @@ Note anything that feels off, plus any red errors in the log.
 
 **Settings**
 - [ ] **Options → Mod settings → Hands-On Fishing**: the settings are in four groups (Controls, Difficulty, Experience, and After playing), each indented under its heading. A scrollbar appears only if the window is too short for them (try a larger interface scale in Options → General). The sliders and checkboxes change the behavior, and they persist after a restart.
+- [ ] Each slider has a small mark at its default, and hovering a slider shows "Default: X." Hovering Difficulty also shows a short guide to the settings (50%, 100%, 150%, 200%) and what changes above 100%.
 - [ ] **Reel control 1** and **Reel control 2**: click one, then press a key or mouse button, and it changes. Binding a control to the other one's key swaps them. How to play shows the new controls, and both reel in the minigame. **Reset to defaults** brings back left mouse and Space.
 
 **Save/load**
