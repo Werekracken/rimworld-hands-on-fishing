@@ -47,4 +47,4 @@ Text in braces is filled in by RimWorld. Keep them, but move them wherever your 
 
 In RimWorld, turn on Development mode, switch to your language, and play the minigame. Long words may need shorter phrasing to fit the window's buttons.
 
-If you have the .NET SDK, `./Tools/Check.ps1` (or just `dotnet test Tests/HandsOnFishing.Tests`) checks every translation for keys that don't exist in English, arguments RimWorld can't fill in, missing number arguments, translated defs the mod doesn't have, and folder names RimWorld won't recognize.
+If you have the .NET SDK, `powershell -ExecutionPolicy Bypass -File ./Tools/Check.ps1` (or just `dotnet test Tests/HandsOnFishing.Tests`) checks every translation for keys that don't exist in English, arguments RimWorld can't fill in, missing number arguments, translated defs the mod doesn't have, and folder names RimWorld won't recognize.

@@ -88,10 +88,10 @@ See [PLAYTESTING.md](PLAYTESTING.md) for building the mod and testing it in RimW
 Before committing, run every check from the repo folder:
 
 ```powershell
-./Tools/Check.ps1
+powershell -ExecutionPolicy Bypass -File ./Tools/Check.ps1
 ```
 
-It checks formatting and code style (`.editorconfig`), runs .NET's analyzers with warnings treated as errors, builds the mod and the balance bot, and runs the unit tests. `./Tools/Check.ps1 -Fix` applies formatting fixes. The tests cover:
+It checks formatting and code style (`.editorconfig`), runs .NET's analyzers with warnings treated as errors, builds the mod and the balance bot, and runs the unit tests. `powershell -ExecutionPolicy Bypass -File ./Tools/Check.ps1 -Fix` applies formatting fixes. The tests cover:
 
 - **The minigame rules:** values stay in range, rarer catches and higher difficulty are harder, and a careful player can win.
 - **The reward rules.**
@@ -113,7 +113,7 @@ dotnet run --project Tools/BalanceBot -c Release -- --difficulty 0.5,1,1.5 --ski
 To try other values for the constants in `FishingMinigame.cs` without editing it, pass one or more sets to `Tune.ps1`. It runs the bot on a changed copy for each set:
 
 ```powershell
-./Tools/BalanceBot/Tune.ps1 -Sets "StrengthCommon=0.3;StrengthPerRarity=0.12", "ZoneHeightMaster=0.28" -Difficulty 1
+powershell -ExecutionPolicy Bypass -Command "./Tools/BalanceBot/Tune.ps1 -Sets 'StrengthCommon=0.3;StrengthPerRarity=0.12', 'ZoneHeightMaster=0.28' -Difficulty 1"
 ```
 
 The bots are a guide, not the last word. They play by fixed rules, so check any change by playing it too. [MECHANICS.md](MECHANICS.md) lists their current results.

@@ -14,8 +14,8 @@
   Needs no administrator rights.
 
 .EXAMPLE
-  ./Tools/LinkMod.ps1
-  ./Tools/LinkMod.ps1 -RimWorldDir "D:\Games\RimWorld"
+  powershell -ExecutionPolicy Bypass -File ./Tools/LinkMod.ps1
+  powershell -ExecutionPolicy Bypass -File ./Tools/LinkMod.ps1 -RimWorldDir "D:\Games\RimWorld"
 #>
 param(
     [string] $RimWorldDir = 'C:\Program Files (x86)\Steam\steamapps\common\RimWorld'

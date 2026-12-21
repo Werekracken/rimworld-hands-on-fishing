@@ -23,7 +23,7 @@ RimWorld finds local mods in its `Mods` folder. Rather than copying files after 
 Run this from the repository folder:
 
 ```powershell
-./Tools/LinkMod.ps1
+powershell -ExecutionPolicy Bypass -File ./Tools/LinkMod.ps1
 ```
 
 It makes `Publish\HandsOnFishing` in the repository, a folder of links to only the files that get published (`About`, `1.7`, `Defs`, `Languages`, `Patches`, and `LICENSE`), and points `Mods\HandsOnFishing` at it. Linking only those matters when you upload to the Steam Workshop: RimWorld's uploader uploads everything in the mod's folder, so linking the whole repository would publish `.git`, the tests, the tools, and `Source\HandsOnFishing\obj`, which holds your local file paths.
@@ -33,8 +33,10 @@ Run it again if you add a new top-level folder to the mod (and add the folder to
 To remove it later, delete only the link. This leaves the repository alone:
 
 ```powershell
-Remove-Item "C:\Program Files (x86)\Steam\steamapps\common\RimWorld\Mods\HandsOnFishing"
+(Get-Item "C:\Program Files (x86)\Steam\steamapps\common\RimWorld\Mods\HandsOnFishing").Delete()
 ```
+
+Don't use `Remove-Item` for this. `Mods\HandsOnFishing` is a junction, and Windows PowerShell 5.1 can follow it and delete the files it points to. If a prompt says the item "has children", answer **No**.
 
 ## 3. Turn on Development Mode and the mod (once)
 

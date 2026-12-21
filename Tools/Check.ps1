@@ -8,8 +8,8 @@
   tests, since RimWorld isn't available there.
 
 .EXAMPLE
-  ./Tools/Check.ps1
-  ./Tools/Check.ps1 -Fix    # apply formatting fixes instead of only reporting them
+  powershell -ExecutionPolicy Bypass -File ./Tools/Check.ps1
+  powershell -ExecutionPolicy Bypass -File ./Tools/Check.ps1 -Fix    # apply formatting fixes instead of only reporting them
 #>
 param([switch] $Fix)
 

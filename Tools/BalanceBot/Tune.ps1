@@ -8,7 +8,7 @@
   The real source file is never modified.
 
 .EXAMPLE
-  ./Tune.ps1 -Sets "StrengthCommon=0.3;StrengthPerRarity=0.12", "ZoneHeightMaster=0.28" -Difficulty 0.5,1
+  powershell -ExecutionPolicy Bypass -Command "./Tools/BalanceBot/Tune.ps1 -Sets 'StrengthCommon=0.3;StrengthPerRarity=0.12', 'ZoneHeightMaster=0.28' -Difficulty 0.5,1"
 #>
 param(
     [Parameter(Mandatory)] [string[]] $Sets,
