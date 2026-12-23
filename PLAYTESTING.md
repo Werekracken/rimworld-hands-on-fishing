@@ -12,7 +12,7 @@ From the repository folder, in PowerShell:
 dotnet build Source\HandsOnFishing -c Release
 ```
 
-This compiles the C# code to `1.7\Assemblies\HandsOnFishing.dll`. RimWorld loads every DLL in that folder. You need the .NET SDK 10 or newer, which you already have.
+This compiles the C# code to `1.7\Assemblies\HandsOnFishing.dll`. RimWorld loads every DLL in that folder. You need the .NET SDK 10 or newer.
 
 **RimWorld must be closed when you build.** While RimWorld is running, it locks the DLL and the build fails with a "file is being used" error.
 
