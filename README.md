@@ -49,7 +49,7 @@ All player-facing text can be translated, and translations are welcome. The [TRA
 
 ## AI disclosure
 
-Hands-On Fishing was built with agentic AI coding (Claude Code) by a software engineer. I set the design and requirements, steered the work in small, reviewed steps, rejected what didn't fit, and playtested and tuned every change in-game. The AI wrote much of the code and documentation under that direction. The mod contains no AI-generated art or audio: its images are RimWorld's own art and screenshots of the minigame.
+The code and documentation were written with AI assistance (Claude Code).
 
 ## Layout
 
