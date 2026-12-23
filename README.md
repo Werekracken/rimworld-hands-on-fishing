@@ -49,7 +49,7 @@ All player-facing text can be translated, and translations are welcome. The [TRA
 
 ## AI disclosure
 
-The code and documentation were written with AI assistance (Claude Code).
+Sometimes AI assistance is used for code and documentation, but not for art or audio.
 
 ## Layout
 
