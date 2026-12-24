@@ -104,7 +104,7 @@ It checks formatting and code style (`.editorconfig`), runs .NET's analyzers wit
 
 Everything except the integration tests needs only the .NET SDK: those are the unit tests.
 
-GitHub CI runs the same checks on every pull request, except building the mod itself: that needs RimWorld's own files, which can't be put on GitHub.
+GitHub CI runs the same checks on every pull request, except building the mod itself and the integration tests, which need RimWorld installed. Run the script before each release to cover those.
 
 ## Tuning difficulty with the balance bot
 

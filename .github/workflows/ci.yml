@@ -7,8 +7,8 @@ permissions:
 
 jobs:
   check:
-    # The mod itself can't be built here: it needs RimWorld's own DLLs, which aren't public.
-    # Neither can the integration tests, which check the mod's assumptions against the game.
+    # The mod itself isn't built here: Tools/Check.ps1 does that before each release.
+    # The integration tests can't run here, because they read the installed game.
     # This checks everything else: formatting of all C#, the unit tests (the game and reward
     # rules compile without RimWorld), and the mod's XML and text.
     # Run Tools/Check.ps1 locally for the full set.

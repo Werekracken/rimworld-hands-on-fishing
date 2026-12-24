@@ -3,9 +3,9 @@
   Runs every check: formatting, analyzers (warnings fail), the mod build, and the tests.
 
 .DESCRIPTION
-  Run this before committing. It needs RimWorld installed, because it builds the mod itself.
-  GitHub CI runs the same checks except the mod build, its style analyzers, and the integration
-  tests, since RimWorld isn't available there.
+  Run this before committing. The integration tests need RimWorld installed, and are
+  skipped where it isn't. GitHub CI runs the same checks except the mod build, its style
+  analyzers, and the integration tests.
 
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File ./Tools/Check.ps1
