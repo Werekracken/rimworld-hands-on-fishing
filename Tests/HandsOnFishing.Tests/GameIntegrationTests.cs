@@ -42,6 +42,16 @@ namespace HandsOnFishing.Tests
             Assert.Contains("JobDriver_Fish::CompleteFishingToil", calls);
         }
 
+        [RimWorldFact]
+        public void Waiting_for_a_bite_still_stops_the_colonist_moving_first()
+        {
+            // The "started fishing" notification ignores colonists who are moving. If the wait step
+            // didn't stop them, the notification might never appear. The step does its work in
+            // lambdas, which the compiler names after the method they're in: "<WaitWith>b__...".
+            Assert.Contains(GameCode.Instance.MethodsInTypeAndNested("Verse.AI.Toils_General"),
+                m => m.Name.StartsWith("<WaitWith>", StringComparison.Ordinal) && m.Calls.Contains("Pawn_PathFollower::StopDead"));
+        }
+
         /// <summary>
         /// The preview rolls the catch under a seed by calling these two functions in this order.
         /// Landing runs the game's own step under the same seed, so the game must call them in
