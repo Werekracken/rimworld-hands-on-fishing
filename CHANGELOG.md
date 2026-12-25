@@ -2,6 +2,10 @@
 
 Each release of Hands-On Fishing, newest first. The version matches `<modVersion>` in `About/About.xml`, which RimWorld shows in its mod list. After uploading a release, copy its notes into the Workshop page's **Change Notes** tab.
 
+## 1.0.1
+
+- **Optional notification.** A new setting shows a message when a colonist starts fishing. Click it to move the camera to them and select them. It's off by default.
+
 ## 1.0.0
 
 The first release.

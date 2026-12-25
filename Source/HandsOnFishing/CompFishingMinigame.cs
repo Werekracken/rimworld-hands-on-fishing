@@ -17,7 +17,8 @@ namespace HandsOnFishing
     /// <summary>
     /// Lives on every humanlike pawn. Shows the "Play fishing minigame" button on a
     /// selected colonist who is fishing, pays out the rewards afterward, ends the
-    /// fishing trip, and tracks the pawn's fishing cooldown.
+    /// fishing trip, and tracks the pawn's fishing cooldown. Can also notify the player when
+    /// the pawn starts fishing.
     /// </summary>
     public class CompFishingMinigame : ThingComp
     {
@@ -26,6 +27,10 @@ namespace HandsOnFishing
 
         // Seed the current game's catch was previewed with. Only used while the game is open.
         private int catchSeed;
+
+        // The last fishing job the player was notified about, so each trip notifies once. Saved, so
+        // loading a game mid-trip doesn't notify again. -1 = none.
+        private int notifiedJobId = -1;
 
         // Dev mode only: the kind of catch to force for the next game. Null = normal odds.
         private CatchKind? devNextCatch;
@@ -46,6 +51,9 @@ namespace HandsOnFishing
 
         public bool OnCooldown => CooldownTicksLeft > 0;
 
+        /// <summary>True for the player's own colonists: not guests, prisoners, or quest lodgers.</summary>
+        private static bool CanPlay(Pawn pawn) => pawn != null && pawn.IsColonistPlayerControlled && !pawn.IsQuestLodger();
+
         public static bool IsOnFishingCooldown(Pawn pawn)
         {
             return pawn?.GetComp<CompFishingMinigame>()?.OnCooldown ?? false;
@@ -55,6 +63,30 @@ namespace HandsOnFishing
         {
             base.PostExposeData();
             Scribe_Values.Look(ref fishingCooldownUntilTick, "HOF_fishingCooldownUntilTick", 0);
+            Scribe_Values.Look(ref notifiedJobId, "HOF_notifiedJobId", -1);
+        }
+
+        public override void CompTickInterval(int delta)
+        {
+            base.CompTickInterval(delta);
+            // Runs often for every humanlike pawn, so the cheap checks come first.
+            if (!HandsOnFishingMod.Settings.notifyFishingStarted)
+            {
+                return;
+            }
+            Pawn pawn = Pawn;
+            if (!(pawn?.jobs?.curDriver is JobDriver_Fish driver) || driver.job.loadID == notifiedJobId)
+            {
+                return;
+            }
+            // A pawn still walking to the spot can't be waiting for a bite, so skip the slower lookup.
+            if (pawn.pather.Moving || !FishingJob.IsWaitingForBite(driver) || !CanPlay(pawn))
+            {
+                return;
+            }
+            notifiedJobId = driver.job.loadID;
+            // Clicking a message jumps the camera to its target and selects it.
+            Messages.Message("HOF_Message_StartedFishing".Translate(pawn.Named("PAWN")), pawn, MessageTypeDefOf.NeutralEvent, historical: false);
         }
 
         public override string CompInspectStringExtra()
@@ -70,7 +102,7 @@ namespace HandsOnFishing
         public override IEnumerable<Gizmo> CompGetGizmosExtra()
         {
             Pawn pawn = Pawn;
-            if (pawn == null || !pawn.IsColonistPlayerControlled || pawn.IsQuestLodger())
+            if (!CanPlay(pawn))
             {
                 yield break;
             }

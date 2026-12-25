@@ -16,7 +16,7 @@ namespace HandsOnFishing.Tests
     public class ModContentTests
     {
         // Keys passed to Scribe for saving, which look like text keys but aren't.
-        private static readonly HashSet<string> SaveKeys = new() { "HOF_fishingCooldownUntilTick" };
+        private static readonly HashSet<string> SaveKeys = new() { "HOF_fishingCooldownUntilTick", "HOF_notifiedJobId" };
 
         private static readonly string Root = RepoRoot.Path;
 
