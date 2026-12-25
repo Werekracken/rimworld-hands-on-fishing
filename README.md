@@ -24,6 +24,7 @@ All player-facing text can be translated, and translations are welcome. The [TRA
 ## How it works
 
 - **Opt-in.** Fishing works exactly as normal. A button appears on a selected player colonist (not guests, prisoners, or quest lodgers) while they wait for a bite.
+- **Optional notification.** Turn on **Notify me when a colonist starts fishing** in Mod settings to get a message when a colonist starts waiting for a bite. Click it to move the camera to them and select them. It's off by default.
 - **Ends the trip.** Win or lose, the minigame ends that fishing trip. Closing the window before pressing Start, or during the countdown, cancels the minigame with no effect.
 - **Cooldown.** Afterwards the colonist won't take fishing work for 6 in-game hours (adjustable; 0 turns it off). This is for balance: the minigame can pay more XP than a normal trip, and since it ends the trip early, the colonist would otherwise be free for other work while they'd normally still be fishing.
 - **Controls.** Hold the left mouse button or Space to raise the reel zone, and keep the fish inside it until the Catch bar fills. You can change both controls in Mod settings, to any key or mouse button.
@@ -71,7 +72,7 @@ Source/HandsOnFishing/           C# project
   FishingMinigame.cs             Pure simulation (no RimWorld code)
   XpRules.cs                     Reward rules (no RimWorld code)
   Dialog_FishingMinigame.cs      Window: drawing, input, pausing
-  CompFishingMinigame.cs         Button on pawns, rewards, ending the trip, cooldown
+  CompFishingMinigame.cs         Button on pawns, rewards, ending the trip, cooldown, notification
   FishingCatch.cs                Previews the real catch and lands it with the same seed
   FishingJob.cs                  Everything the mod assumes about Odyssey's fishing job
   WorkGiver_FishWithCooldown.cs  Fishing work that skips colonists on cooldown

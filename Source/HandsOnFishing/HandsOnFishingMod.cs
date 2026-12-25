@@ -20,6 +20,7 @@ namespace HandsOnFishing
         public float difficulty = DefaultDifficulty;
         public float cooldownHours = DefaultCooldownHours;
         public bool moodBuff = true;
+        public bool notifyFishingStarted;
         // The two controls that reel in. Each is a keyboard key or a mouse button.
         public KeyCode reelKey1 = DefaultReelKey1;
         public KeyCode reelKey2 = DefaultReelKey2;
@@ -33,6 +34,7 @@ namespace HandsOnFishing
             Scribe_Values.Look(ref difficulty, "difficulty", DefaultDifficulty);
             Scribe_Values.Look(ref cooldownHours, "cooldownHours", DefaultCooldownHours);
             Scribe_Values.Look(ref moodBuff, "moodBuff", true);
+            Scribe_Values.Look(ref notifyFishingStarted, "notifyFishingStarted", false);
             Scribe_Values.Look(ref reelKey1, "reelKey1", DefaultReelKey1);
             Scribe_Values.Look(ref reelKey2, "reelKey2", DefaultReelKey2);
             if (Scribe.mode == LoadSaveMode.PostLoadInit && (!ReelControls.CanBind(reelKey1) || !ReelControls.CanBind(reelKey2) || reelKey1 == reelKey2))
@@ -51,6 +53,7 @@ namespace HandsOnFishing
             difficulty = DefaultDifficulty;
             cooldownHours = DefaultCooldownHours;
             moodBuff = true;
+            notifyFishingStarted = false;
             reelKey1 = DefaultReelKey1;
             reelKey2 = DefaultReelKey2;
         }
@@ -114,6 +117,10 @@ namespace HandsOnFishing
         // How far each group's settings are indented under its heading.
         private const float GroupIndent = 20f;
 
+        // Height of the divider between groups. Less than RimWorld's usual 12, so all the settings fit
+        // in a full-size window without scrolling.
+        private const float DividerGap = 8f;
+
         // The settings' scroll position, and their height the last time they were drawn.
         private static Vector2 scrollPosition;
         private static float contentHeight;
@@ -134,7 +141,8 @@ namespace HandsOnFishing
             // so scroll here. The scrollbar only appears when the settings don't fit.
             var view = new Rect(0f, 0f, inRect.width - 16f, Mathf.Max(contentHeight, inRect.height));
             Widgets.BeginScrollView(inRect, ref scrollPosition, view);
-            var list = new Listing_Standard();
+            // One column only: otherwise, rows that don't fit go in a second column, out of sight.
+            var list = new Listing_Standard { maxOneColumn = true };
             list.Begin(view);
 
             GroupHeading(list, "HOF_Setting_GroupControls".Translate(), first: true);
@@ -166,8 +174,11 @@ namespace HandsOnFishing
                 s.cooldownHours, 0f, 24f, HandsOnFishingSettings.DefaultCooldownHours, "0"));
             list.CheckboxLabeled("HOF_Setting_MoodBuff".Translate(), ref s.moodBuff);
 
+            GroupHeading(list, "HOF_Setting_GroupNotifications".Translate());
+            list.CheckboxLabeled("HOF_Setting_NotifyFishingStarted".Translate(), ref s.notifyFishingStarted, "HOF_Setting_NotifyFishingStartedDesc".Translate());
+
             EndGroup(list);
-            list.GapLine();
+            list.GapLine(DividerGap);
             if (list.ButtonText("HOF_Setting_Reset".Translate()))
             {
                 s.Reset();
@@ -187,7 +198,7 @@ namespace HandsOnFishing
             if (!first)
             {
                 EndGroup(list);
-                list.GapLine();
+                list.GapLine(DividerGap);
             }
             Text.Font = GameFont.Medium;
             list.Label(heading);

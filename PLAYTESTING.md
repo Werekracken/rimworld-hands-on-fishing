@@ -116,9 +116,15 @@ Note anything that feels off, plus any red errors in the log.
 - [ ] Other colonists can still fish and play while one is on cooldown.
 
 **Settings**
-- [ ] **Options → Mod settings → Hands-On Fishing**: the settings are in four groups (Controls, Difficulty, Experience, and After playing), each indented under its heading. A scrollbar appears only if the window is too short for them (try a larger interface scale in Options → General). The sliders and checkboxes change the behavior, and they persist after a restart.
+- [ ] **Options → Mod settings → Hands-On Fishing**: the settings are in five groups (Controls, Difficulty, Experience, After playing, and Notifications), each indented under its heading. A scrollbar appears only if the window is too short for them (try a larger interface scale in Options → General). **Reset to defaults** is always reachable at the bottom, by scrolling if needed. The sliders and checkboxes change the behavior, and they persist after a restart.
 - [ ] Each slider has a small mark at its default, and hovering a slider shows "Default: X." Hovering Difficulty also shows a short guide to the settings (50%, 100%, 150%, 200%) and what changes above 100%.
 - [ ] **Reel control 1** and **Reel control 2**: click one, then press a key or mouse button, and it changes. Binding a control to the other one's key swaps them. How to play shows the new controls, and both reel in the minigame. **Reset to defaults** brings back left mouse and Space.
+
+**Notification** (off by default)
+- [ ] With **Notify me when a colonist starts fishing** off, no message appears when a colonist starts fishing.
+- [ ] With it on, "… has started fishing." appears in the top left when a colonist reaches the spot and starts waiting for a bite, not while they walk there. It appears once per trip, and not again after saving and loading mid-trip.
+- [ ] Clicking the message moves the camera to that colonist and selects them, so the **Play fishing minigame** button shows.
+- [ ] Guests and quest lodgers don't trigger it.
 
 **Save/load**
 - [ ] Saving and loading mid-fish works, with no errors.
@@ -139,6 +145,32 @@ Each kind only works if the conditions for it exist. Otherwise you get a "Couldn
 | BadOutcome (a bite or escape instead of a catch) | Water with piranha, dogfish, catfish, guppy, tuna, marlin, or frostfish, and no bad outcome in the last 5 in-game days. Turn on **Always negative catches** in **Debug settings** to lift that limit. |
 
 Turn the debug settings off again afterwards.
+
+## Performance testing
+
+The mod's only regular background work is a small check on each person on the map, which drives the "started fishing" notification. After changing that code, measure it with [Dubs Performance Analyzer](https://steamcommunity.com/sharedfiles/filedetails/?id=2038874626). Make two recordings, one with the notification off and one with it on while colonists walk to a fishing spot, which is when the check has the most to do.
+
+Use the same save, game speed, and camera position for both.
+
+1. With both mods active, load a save with a fishing zone and several colonists who can fish.
+2. Open Dubs Performance Analyzer. In the **Tick** section, click **Thing Comps** and wait for it to finish loading.
+3. Unpause RimWorld. The method only appears once it has run.
+4. Find `HandsOnFishing.CompFishingMinigame:CompTickInterval` and click its name. Searching for `CompFishingMinigame` is quickest, because the list is sorted by time and this is usually near the bottom.
+5. Open the **Save and Compare** tab at the bottom, and leave **Entries to record** at 2000.
+6. **Record with the notification off.** In Mod settings, turn off **Notify me when a colonist starts fishing**. Type `notify off` as the **Label** and click **Record**. When the counter reaches 100%, click the save icon.
+7. **Record with the notification on.** Turn the setting on. Type `notify on walking` as the label, send the colonists to fish, and click **Record** while they're walking. Save it the same way.
+8. In the list of recordings, click **L** beside `notify off` and **R** beside `notify on walking`. The button for a selected recording is dimmed.
+
+Keep the **Save and Compare** tab open with the method selected while recording. It only records while the tab is showing, and selecting another method discards a recording you haven't saved.
+
+**Reading the results**
+
+- Compare **Avg Time/Call**. The totals depend on how many calls were recorded, which varies between recordings. The table rounds to 0.001 ms, so it often shows 0.000. Divide **Total Time** by **Total Calls** for a more exact figure.
+- Expect about 0.0002 ms (0.2 microseconds) per call in both recordings. Small differences are noise.
+- If `notify on walking` is several times slower, something slow is running while colonists walk.
+- For scale, RimWorld has about 16.7 ms for each tick at normal speed. The Workshop page's FAQ says the mod adds less than 0.2 ms per tick with 50 colonists walking to fish, so update it if that stops being true.
+
+Recordings are saved in `%USERPROFILE%\AppData\LocalLow\Ludeon Studios\RimWorld by Ludeon Studios\Analyzer`.
 
 ## Iterating
 

@@ -8,6 +8,9 @@
   <HOF_OnCooldown>{PAWN_nameDef} played the minigame recently. It can be played again in {1}.</HOF_OnCooldown>
   <HOF_CooldownInspect>Fishing cooldown: {0}</HOF_CooldownInspect>
 
+  <!-- Notification -->
+  <HOF_Message_StartedFishing>{PAWN_nameDef} has started fishing.</HOF_Message_StartedFishing>
+
   <!-- Window -->
   <HOF_Title>Something's biting!</HOF_Title>
   <HOF_Hooked>Hooked: {CATCH}. {STYLE}</HOF_Hooked>
@@ -53,6 +56,7 @@
   <HOF_Setting_GroupDifficulty>Difficulty</HOF_Setting_GroupDifficulty>
   <HOF_Setting_GroupXp>Experience</HOF_Setting_GroupXp>
   <HOF_Setting_GroupAfter>After playing</HOF_Setting_GroupAfter>
+  <HOF_Setting_GroupNotifications>Notifications</HOF_Setting_GroupNotifications>
   <HOF_Setting_ReelKey>Reel control {0}</HOF_Setting_ReelKey>
   <HOF_Setting_ReelKeyDesc>Hold either reel control to raise the reel zone. Click the button, then press a key or mouse button. Default: {0}.</HOF_Setting_ReelKeyDesc>
   <HOF_Setting_PressKey>Press a key or mouse button...</HOF_Setting_PressKey>
@@ -67,6 +71,8 @@
   <HOF_Setting_DifficultyDesc>100% is a fair challenge for most players. Try 50% if you're new to minigames like this, 150% once 100% feels easy, and 200% only if you've mastered it: it's brutal.\n\nIt changes the fish's strength and the reel zone's size. Above 100%, the catch bar also fills more slowly and the fish tires less. Harder settings multiply the minigame's experience, up to ×2, and easier ones only cut it to ×0.75.</HOF_Setting_DifficultyDesc>
   <HOF_Setting_CooldownHours>Hours before a colonist fishes again after playing (0 = off): {0}</HOF_Setting_CooldownHours>
   <HOF_Setting_MoodBuff>Landing the fish gives a small mood boost</HOF_Setting_MoodBuff>
+  <HOF_Setting_NotifyFishingStarted>Notify me when a colonist starts fishing</HOF_Setting_NotifyFishingStarted>
+  <HOF_Setting_NotifyFishingStartedDesc>Shows a message when a colonist reaches the fishing spot and starts waiting for a bite. Click the message to move the camera to the colonist and select them.\n\nDefault: off.</HOF_Setting_NotifyFishingStartedDesc>
   <HOF_Setting_DifficultyXp>Minigame experience at this difficulty: ×{0}. Harder settings pay more, but only if you still land the fish.</HOF_Setting_DifficultyXp>
   <HOF_Setting_Note>These are base amounts at 100% difficulty, and the Difficulty setting multiplies them. Like all skill XP, they are scaled by the colonist's passion, learning-rate stats, and the daily learning limit. For comparison, a normal fishing trip teaches about 190 base Animals XP.</HOF_Setting_Note>
   <HOF_Setting_Default>Default: {0}.</HOF_Setting_Default>
