@@ -4,6 +4,8 @@ A hands-on fishing minigame for RimWorld 1.7. While a colonist is fishing, selec
 
 It belongs to the genre of "keep the fish in the bar" minigames, with its own twists (surges, line tension, a tiring fish).
 
+**[Get it on the Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3860700739)**
+
 ## Requirements
 
 - RimWorld 1.7
